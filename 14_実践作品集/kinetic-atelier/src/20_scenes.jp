@@ -1,0 +1,288 @@
+// 4つの展示を切り替える。寸法はメートル、角度は度。
+// すべての玉・板・おもりは、描画とは独立した物理エンジンの剛体。
+変数 sceneLinks = []
+変数 sceneMarbles = []
+変数 sceneKeeper = -1
+変数 sceneSerial = 0
+変数 sceneClock = 0
+変数 sceneSteel = [0.24, 0.32, 0.38]
+変数 sceneInk = [0.12, 0.19, 0.23]
+変数 sceneIvory = [0.87, 0.84, 0.72]
+変数 sceneTeal = [0.12, 0.65, 0.61]
+変数 sceneClay = [0.92, 0.40, 0.17]
+変数 sceneGold = [0.98, 0.72, 0.23]
+
+関数 scene_camera(x, y, z, yaw, pitch, distance):
+    state["camX"]=x
+    state["camY"]=y
+    state["camZ"]=z
+    state["camYaw"]=yaw
+    state["camPitch"]=pitch
+    state["camDist"]=distance
+    戻す 真
+終わり
+
+関数 scene_fixed(x,y,z,w,h,d,rx,ry,rz,color,label):
+    戻す world_box(x,y,z,w,h,d,rx,ry,rz,真,1,color,label)
+終わり
+
+関数 scene_table():
+    戻す scene_fixed(0,-0.3,0,16,0.6,10,0,0,0,sceneInk,"実験台")
+終わり
+
+// 三段の樋は裏表を交互に折り返す。太い底板と細い側桁は独立の当たり判定。
+// 側桁の高さを抑え、手前から玉が見え、なおかつ飛び出しにくい形にする。
+関数 scene_trough(x,y,z,w,angle,color):
+    scene_fixed(x,y,z,w,0.26,1.55,0,0,angle,color,"走路")
+    scene_fixed(x,y+0.15,z-0.75,w,0.35,0.15,0,0,angle,sceneSteel,"側桁")
+    scene_fixed(x,y+0.15,z+0.75,w,0.35,0.15,0,0,angle,sceneIvory,"側桁")
+    戻す 真
+終わり
+
+関数 scene_machine_ball(x,y,z,color):
+    sceneSerial=sceneSerial+1
+    変数 name="循環球 "+文字列化(sceneSerial)
+    変数 id=world_ball(x,y,z,0.40,偽,0.9,color,name)
+    もし id>=0 なら
+        P["物理マテリアル設定"](id,0.09,0.22,0.25)
+        P["減衰設定"](id,0.03,0.03)
+        追加(sceneMarbles,[id,name])
+    終わり
+    戻す id
+終わり
+
+関数 scene_machine():
+    // 後ろの二本柱と梁に、長さの違う三段の走路を片持ちで載せる。
+    scene_fixed(-5.25,3.83,-1.25,0.36,7.66,0.50,0,0,0,sceneSteel,"支柱")
+    scene_fixed(4.9,2.66,-1.25,0.36,5.32,0.50,0,0,0,sceneSteel,"支柱")
+    scene_fixed(-0.2,0.45,-1.25,10.7,0.36,0.50,0,0,0,sceneSteel,"下梁")
+    scene_trough(-1.05,6.95,0,8.65,-13,sceneTeal)
+    scene_trough(0.58,4.05,0,9.35,12,sceneClay)
+    scene_trough(-0.22,1.25,0,10.90,-7,sceneTeal)
+    // 一段目右端・二段目左端の返し板。三段目の出口には回収トレーを置く。
+    scene_fixed(5.38,5.42,0,0.27,1.65,1.64,0,0,0,sceneGold,"右の返し")
+    scene_fixed(-5.47,2.68,0,0.27,1.6,1.64,0,0,0,sceneGold,"左の返し")
+    scene_fixed(6.12,0.16,0,2.25,0.32,2.1,0,0,0,sceneClay,"回収口")
+    scene_fixed(7.16,0.53,0,0.2,0.82,2.10,0,0,0,sceneIvory,"回収止め")
+    scene_fixed(6.1,0.47,-0.96,2.25,0.69,0.17,0,0,0,sceneSteel,"回収縁")
+    scene_fixed(6.1,0.47,0.96,2.25,0.69,0.17,0,0,0,sceneIvory,"回収縁")
+    scene_machine_ball(-4.73,8.39,0,sceneGold)
+    scene_machine_ball(3.63,5.38,0,sceneIvory)
+    scene_machine_ball(-3.37,2.30,0,sceneClay)
+    scene_camera(0.15,3.20,0,22,18,24)
+    戻す 真
+終わり
+
+関数 scene_domino():
+    // 箱の厚み・間隔・重心で伝播が変わる。記録用の太い目盛りは奥側だけ。
+    変数 palette=[sceneTeal,[0.18,0.48,0.57],sceneIvory,sceneClay,sceneGold]
+    繰り返す i から 0 を 17:
+        変数 px=-5.75+i*0.66
+        変数 color=palette[floor(i/4)%5]
+        変数 id=world_box(px,0.91,0,0.24,1.80,1.24,0,0,0,偽,1.1,color,"ドミノ "+文字列化(i+1))
+        もし id>=0 なら
+            P["物理マテリアル設定"](id,0.04,0.66,0.72)
+            // 揃った走路で奥行き方向の揺れを抑え、横から倒れ方を比較する。
+            P["位置固定"](id,偽,偽,真)
+            P["回転固定"](id,真,真,偽)
+            もし i==0 なら
+                sceneKeeper=id
+            終わり
+        終わり
+    終わり
+    繰り返す tick から 0 を 6:
+        scene_fixed(-5.75+tick*1.98,0.032,-1.46,0.06,0.064,0.42,0,0,0,sceneIvory,"目盛り")
+    終わり
+    scene_camera(0,0.85,0,24,23,18)
+    戻す 真
+終わり
+
+関数 scene_gallery():
+    // 支点そのものを固定剛体にして、物理ワールド内のジョイントでつなぐ。
+    // 距離拘束は糸と同じ長さ。最後の1本だけ復元力を持つバネにする。
+    scene_fixed(-6.1,3.3,-0.58,0.34,6.6,0.52,0,0,0,sceneSteel,"門柱")
+    scene_fixed(6.1,3.3,-0.58,0.34,6.6,0.52,0,0,0,sceneSteel,"門柱")
+    scene_fixed(0,6.55,-0.58,12.5,0.40,0.65,0,0,0,sceneIvory,"吊り梁")
+    変数 palette=[sceneTeal,[0.14,0.45,0.56],sceneIvory,sceneClay,sceneGold]
+    繰り返す i から 0 を 4:
+        変数 px=-4.85+i*2.4
+        変数 rod=2.0+i*0.49
+        変数 pinName="支点 "+文字列化(i+1)
+        変数 bobName="おもり "+文字列化(i+1)
+        変数 anchor=world_ball(px,6.29,-0.58,0.17,真,1,sceneGold,pinName)
+        変数 bob=world_ball(px,6.29-rod*0.90,-0.58+rod*0.43589,0.48,偽,1.15,palette[i],bobName)
+        もし anchor>=0 かつ bob>=0 なら
+            P["減衰設定"](bob,0.014,0.05)
+            もし i<4 なら
+                P["距離ジョイント"](anchor,bob,rod,rod)
+                追加(sceneLinks,[anchor,bob,0,pinName,bobName])
+            それ以外
+                P["バネジョイント"](anchor,bob,2.7,14,0.45)
+                追加(sceneLinks,[anchor,bob,1,pinName,bobName])
+            終わり
+        終わり
+    終わり
+    scene_camera(0,3.35,-0.25,15,16,21)
+    戻す 真
+終わり
+
+// 工作を始めるきっかけとして、左奥に小さな積み木のアーチを組む。
+// 支柱・桁・屋根はすべて独立した動く箱。手前と右は自由な制作スペース。
+関数 scene_workbench():
+    変数 center=-3.45
+    変数 back=-1.65
+    world_box(center-1.12,0.88,back,1.0,1.76,1.4,0,0,0,偽,2.0,sceneTeal,"積み木・左の脚")
+    world_box(center+1.12,0.88,back,1.0,1.76,1.4,0,0,0,偽,2.0,sceneTeal,"積み木・右の脚")
+    world_box(center,2.05,back,3.35,0.58,1.40,0,0,0,偽,1.5,sceneIvory,"積み木・橋げた")
+    world_box(center,2.66,back,1.85,0.64,1.17,0,0,0,偽,0.8,sceneClay,"積み木・上段")
+    world_box(center,3.27,back,0.82,0.58,0.90,0,0,0,偽,0.5,sceneGold,"積み木・冠")
+    // 手前には自由に転がせる球。Tで落とす試験球・工作用の中央座標は占有しない。
+    world_ball(center-1.15,0.43,0.70,0.43,偽,0.80,sceneGold,"積み木・球")
+    scene_camera(-0.30,1.00,0,22,23,20)
+    戻す 真
+終わり
+
+関数 scene_load(sceneNo):
+    もし sceneNo<1 または sceneNo>4 なら
+        戻す 偽
+    終わり
+    state["scene"]=sceneNo
+    state["paused"]=偽
+    state["speed"]=1.0
+    state["elapsed"]=0
+    state["laps"]=0
+    state["gravity"]=-9.81
+    sceneLinks=[]
+    sceneMarbles=[]
+    sceneKeeper=-1
+    sceneSerial=0
+    sceneClock=0
+    world_reset()
+    scene_table()
+    もし sceneNo==1 なら
+        scene_machine()
+    それ以外もし sceneNo==2 なら
+        scene_domino()
+    それ以外もし sceneNo==3 なら
+        scene_gallery()
+    それ以外
+        scene_workbench()
+    終わり
+    戻す 真
+終わり
+
+関数 scene_marble_alive(entry):
+    変数 obj=world_find(entry[0])
+    もし 無か(obj) なら
+        戻す 偽
+    終わり
+    // 削除した剛体の番号を別の物体が再使用しても、その物体は循環させない。
+    戻す obj["label"]==entry[1]
+終わり
+
+// ジョイントは剛体番号だけでなく作成時のラベルも記録する。
+// 削除してから新しい物体を置いて番号が再利用されても、古いリンクを使わない。
+関数 scene_link_alive(link):
+    変数 pin=world_find(link[0])
+    変数 bob=world_find(link[1])
+    もし 無か(pin) または 無か(bob) なら
+        戻す 偽
+    終わり
+    戻す pin["label"]==link[3] かつ bob["label"]==link[4]
+終わり
+
+// 距離拘束は位置を補正する。糸の軸方向の速度も除くと、長時間でも
+// 接線方向の運動だけが残る。角度や座標を決まった軌道に書き換えてはいない。
+関数 scene_taut(link):
+    もし link[2]!=0 なら
+        戻す 偽
+    終わり
+    もし scene_link_alive(link)==偽 なら
+        戻す 偽
+    終わり
+    変数 a=P["位置取得"](link[0])
+    変数 b=P["位置取得"](link[1])
+    変数 vel=P["速度取得"](link[1])
+    変数 dx=b[0]-a[0]
+    変数 dy=b[1]-a[1]
+    変数 dz=b[2]-a[2]
+    変数 rr=dx*dx+dy*dy+dz*dz
+    もし rr<0.001 なら
+        戻す 偽
+    終わり
+    変数 radial=(vel[0]*dx+vel[1]*dy+vel[2]*dz)/rr
+    P["速度設定"](link[1],vel[0]-radial*dx,vel[1]-radial*dy,vel[2]-radial*dz)
+    戻す 真
+終わり
+
+関数 scene_tick(dt):
+    もし state["scene"]==3 なら
+        // 不変のリンク一覧は最大5本。削除された物体のリンクは毎回検証して無視する。
+        各 link を sceneLinks の中:
+            scene_taut(link)
+        終わり
+        戻す 真
+    終わり
+    // 入口へ送るのは回収口に入った展示用の球だけ。途中の運動は物理演算に任せる。
+    もし state["scene"]!=1 なら
+        戻す 偽
+    終わり
+    sceneClock=sceneClock+dt
+    もし sceneClock<0.12 なら
+        戻す 偽
+    終わり
+    sceneClock=0
+    変数 live=[]
+    各 entry を sceneMarbles の中:
+        もし scene_marble_alive(entry) なら
+            追加(live,entry)
+            変数 id=entry[0]
+            // 選択は観察用なので循環を止めない。実際につまんでいる玉だけ除く。
+            もし P["スリープ中"](id) かつ ctrlMouse["dragId"]!=id なら
+                P["スリープ設定"](id,偽)
+            終わり
+            変数 pos=P["位置取得"](id)
+            もし pos[0]>5.56 かつ pos[1]<1.04 かつ abs(pos[2])<1.1 かつ ctrlMouse["dragId"]!=id なら
+                state["laps"]=state["laps"]+1
+                P["位置設定"](id,-4.80,8.55,0)
+                P["速度設定"](id,0.55,0,0)
+                P["角速度設定"](id,0,0,0)
+                P["スリープ設定"](id,偽)
+            終わり
+        終わり
+    終わり
+    sceneMarbles=live
+    戻す 真
+終わり
+
+関数 scene_action():
+    変数 n=state["scene"]
+    もし n==1 なら
+        もし 長さ(sceneMarbles)>=10 なら
+            戻す 偽
+        終わり
+        変数 colors=[sceneGold,sceneIvory,sceneClay,sceneTeal]
+        戻す scene_machine_ball(-4.85,8.84,0,colors[sceneSerial%4])>=0
+    それ以外もし n==2 なら
+        変数 first=world_find(sceneKeeper)
+        もし 無か(first) なら
+            戻す 偽
+        終わり
+        もし first["label"]!="ドミノ 1" なら
+            戻す 偽
+        終わり
+        P["スリープ設定"](sceneKeeper,偽)
+        P["角速度設定"](sceneKeeper,0,0,-2.1)
+        world_impulse(sceneKeeper,0.8,0.1,0)
+        戻す 真
+    それ以外もし n==3 なら
+        各 link を sceneLinks の中:
+            もし scene_link_alive(link) なら
+                world_impulse(link[1],0,0.6,3.0)
+            終わり
+        終わり
+        戻す 真
+    終わり
+    変数 id=world_ball(0,4.6,0,0.48,偽,1,sceneGold,"試験球")
+    戻す id>=0
+終わり

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "hajimu_discord": {
+      "version": "2.3.1",
+      "source": "https://github.com/ReoShiozawa/hajimu_discord.git",
+      "commit": "cad2985c62905983c4153511d3afc6baeeb2e7c2",
+      "distribution": "source",
+      "macos-arm64": "66f9d61e8a52c4679f9cc6627091653a5fee307eb932665b16e4ae87c634c616",
+      "linux-x64": "0b53fc34f16b1053b0f0bafd4b146d22825d0daaed3ecf93ee94734c796fdc68",
+      "windows-x64": "97f18be147d1bbf69f32868500402416ba787a142fa5635abf68511c18551d51"
+    }
+  }
+}

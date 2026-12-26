@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-26T02:45:48+00:00",
+  "os": "Darwin 26.4.1 (arm64)",
+  "runtime_sha256": "57125a4daec9415a8f5956e8d99f6013084a99eccddf2810143f7de85658bb32",
+  "sha256": {
+    "atelier.jp": "33bc565954e25f09a7c42aad372b44b9f3fab062a856e372844b3a64529c0ca3",
+    "native/physics_lab.hjp": "ef6951d6a949f0b65bde1f7fe944582821e7d97a8b3965cb46a3b5d124204c27",
+    "hajimu.lock": "6a3d6eb1d8aafab5ca40c29c8e349ba9a2e53b7776c7c1fbaf89fe1cb18ede20",
+    "hajimu_packages/engine_3d/hajimu-prebuilt.hjp": "036d2619a7d980a182c04ef298f4679e7b13b7cef657b48db1cebdad46371f81",
+    "hajimu_packages/engine_physics/hajimu-prebuilt.hjp": "b2a10220afddbd6b465554acb411d8a3fcb62e771f41b3951a92a1a66d300d7a"
+  },
+  "render_assets_sha256": "8cbd232b566531e850de441b4e346ca7964786ff23532f0e56ec730d4fa65da0"
+}

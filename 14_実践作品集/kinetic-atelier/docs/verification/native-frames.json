@@ -1,0 +1,50 @@
+[
+  {
+    "pixels": [
+      2240,
+      1504
+    ],
+    "sample_color_count": 2479,
+    "sample_stddev": 54.55,
+    "scene": 1,
+    "end_scene": 2,
+    "frames": 350,
+    "physics_ticks": 395
+  },
+  {
+    "pixels": [
+      2240,
+      1504
+    ],
+    "sample_color_count": 2123,
+    "sample_stddev": 63.74,
+    "scene": 2,
+    "end_scene": 3,
+    "frames": 350,
+    "physics_ticks": 473
+  },
+  {
+    "pixels": [
+      2240,
+      1504
+    ],
+    "sample_color_count": 1982,
+    "sample_stddev": 63.48,
+    "scene": 3,
+    "end_scene": 4,
+    "frames": 350,
+    "physics_ticks": 486
+  },
+  {
+    "pixels": [
+      2240,
+      1504
+    ],
+    "sample_color_count": 1469,
+    "sample_stddev": 64.04,
+    "scene": 4,
+    "end_scene": 1,
+    "frames": 350,
+    "physics_ticks": 461
+  }
+]

@@ -1,0 +1,78 @@
+# 結合用テスト。tests/run_physics.py が実版のプラグインとアプリの world を組み合わせます。
+関数 check_physics(ok, why):
+    表明(ok, why)
+    表示("PASS: " + why)
+終わり
+
+関数 settle_steps(n, dt):
+    繰り返す i から 1 を n:
+        world_step(dt)
+    終わり
+終わり
+
+変数 gray = [0.4,0.4,0.4]
+変数 orange = [0.9,0.4,0.1]
+check_physics(world_reset(), "ワールド初期化")
+変数 slab = world_box(0,-0.5,0,20,1,20,0,0,0,真,1,gray,"床")
+変数 bead = world_ball(0,3,0,0.4,偽,1,orange,"球")
+変数 rigidBox = world_box(2,2,-1,0.6,0.8,0.6,0,0,0,偽,1,orange,"箱")
+変数 cap = world_capsule(-2,2,1,0.25,0.8,偽,1,orange,"カプセル")
+check_physics(長さ(objects) == 4, "三形状を登録")
+check_physics(abs(world_find(cap)["sy"]-1.3)<0.0001, "カプセル全高は直線長+直径")
+settle_steps(180,1/60)
+変数 bp = P["位置取得"](bead)
+check_physics(abs(bp[1]-0.4)<0.025, "床へ落とした球が上面で静止")
+変数 boxPos = P["位置取得"](rigidBox)
+check_physics(abs(boxPos[1]-0.4)<0.05, "原点から離れた箱も上面で静止")
+変数 capPos = P["位置取得"](cap)
+check_physics(abs(capPos[1]-0.65)<0.04, "カプセルが上面で静止")
+check_physics(world_impulse(slab,0,5,0)==偽, "固定物に衝撃を与えない")
+world_impulse(bead,0,3,0)
+world_step(1/60)
+check_physics(P["速度取得"](bead)[1] > 2.5, "静止していた球に上向きの衝撃")
+state["selected"] = bead
+check_physics(world_remove(bead) かつ state["selected"] == -1 かつ world_find(bead)==無,"消去で選択も解除")
+check_physics(world_remove(slab)==偽, "土台を保護")
+check_physics(world_box(1,1,1,0,1,1,0,0,0,偽,1,gray,"bad")==-1,"無効寸法を拒否")
+check_physics(world_ball(0,0,0,1,偽,-1,gray,"bad")==-1,"負の質量を拒否")
+変数 before = P["位置取得"](rigidBox)
+check_physics(world_step(0.1)==偽 かつ P["位置取得"](rigidBox)[1]==before[1],"過大ステップを拒否")
+world_reset()
+# IDの順序を逆にしても法線と位置補正は一貫するはずです。
+bead = world_ball(0,4,0,0.4,偽,1,orange,"球")
+slab = world_box(0,-0.5,0,20,1,20,0,0,0,真,1,gray,"床")
+settle_steps(240,1/120)
+check_physics(abs(P["位置取得"](bead)[1]-0.4)<0.025,"逆順生成・1/120でも安定")
+world_reset()
+slab = world_box(0,1,0,9,0.3,3,0,0,-12,真,1,gray,"斜面")
+bead = world_ball(-2.2,2.4,0,0.3,偽,1,orange,"転がる球")
+settle_steps(80,1/120)
+変数 onRamp = P["位置取得"](bead)
+check_physics(onRamp[0] > -2.1 かつ onRamp[1] > 1, "傾斜台に沿って球が移動する")
+world_reset()
+world_gravity(0)
+変数 a = world_ball(-1,2,0,0.4,偽,1,orange,"A")
+変数 b = world_ball(1,2,0,0.4,偽,1,gray,"B")
+world_impulse(a,3,0,0)
+settle_steps(70,1/120)
+check_physics(P["位置取得"](b)[0] > 1.15, "球同士の衝突で運動量を伝達")
+check_physics(world_gravity(-100) かつ state["gravity"]==-30,"重力入力の上限")
+world_reset()
+変数 anchor = world_ball(0,3,0,0.2,真,1,gray,"支点")
+変数 bob = world_ball(2,3,0,0.3,偽,1,orange,"おもり")
+P["距離ジョイント"](anchor,bob,2,2)
+world_gravity(-9.81)
+settle_steps(90,1/120)
+変数 pend = P["位置取得"](bob)
+変数 dist2 = pend[0]*pend[0]+(pend[1]-3)*(pend[1]-3)+pend[2]*pend[2]
+check_physics(abs(dist2-4) < 0.16 かつ pend[1]<2.7,"距離制約でおもりがぶら下がる")
+world_reset()
+変数 gone = world_ball(0,-20,0,0.3,偽,1,gray,"場外")
+settle_steps(20,1/120)
+check_physics(world_find(gone)==無,"場外の物体を自動破棄")
+world_reset()
+繰り返す i から 1 を WORLD_LIMIT:
+    world_ball(0,2,0,0.12,偽,1,gray,"count")
+終わり
+check_physics(長さ(objects)==WORLD_LIMIT かつ world_ball(0,2,0,0.1,偽,1,gray,"extra")==-1,"世界の物体数に上限")
+check_physics(world_finish() かつ 長さ(objects)==0 かつ world_finish(),"終了は二重呼び出し可能")

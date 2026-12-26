@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "hajimu_web": {
+      "version": "5.4.1",
+      "source": "https://github.com/ReoShiozawa/hajimu_web.git",
+      "commit": "88ff81358e58df40b0fd95553379b8832fc9ee36",
+      "distribution": "source",
+      "macos-arm64": "f2011c3c696e7fe2bfeb0cf2c692e27bdb9466ea04e78c34e298565e3a790f64",
+      "linux-x64": "073755b328271bb61e8dfb4b448d342e61bdfac12601b85e26d88a6939f117f4",
+      "windows-x64": "e64ee175ebcd78dc7e6854d33adad47d9633ccb345a21e36425b1740fe221d7d"
+    }
+  }
+}

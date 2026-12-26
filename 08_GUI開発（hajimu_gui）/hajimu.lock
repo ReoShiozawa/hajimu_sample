@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "hajimu_gui": {
+      "version": "14.50.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_gui.git",
+      "commit": "db3adb1c7a1cbbaca7f2d051341fb14735bdea05",
+      "distribution": "dist",
+      "macos-arm64": "b5c5c1d8978717b977c0a9658cf9071c85c7640da993e3bab49d5c494287298d",
+      "linux-x64": "94ae3d3c66bcd37ed8ca6a4317449522c4a178885f9eec1a4b8a8214583409c5",
+      "windows-x64": "36acfd7f4c92ecdbc98c50dabb86058b5f710f4045c387d0f2ce32732604e7b3"
+    }
+  }
+}

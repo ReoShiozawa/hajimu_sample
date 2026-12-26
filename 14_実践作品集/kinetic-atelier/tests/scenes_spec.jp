@@ -1,0 +1,108 @@
+// 各プリセットを本番の固定刻みで30秒走らせる、描画なしの通しテスト。
+関数 exhibit_check(condition, name):
+    表明(condition,name)
+    表示("PASS: "+name)
+終わり
+
+繰り返す no から 1 を 4:
+    exhibit_check(scene_load(no),"展示 "+文字列化(no)+" の開始")
+    もし no!=1 なら
+        exhibit_check(scene_action(),"展示固有の操作")
+    終わり
+    変数 maxError=0
+    変数 positiveSwing=偽
+    変数 negativeSwing=偽
+    繰り返す frame から 1 を round(30/FIXED_DT):
+        scene_tick(FIXED_DT)
+        world_step(FIXED_DT)
+        もし no==3 なら
+            変数 pin=P["位置取得"](sceneLinks[0][0])
+            変数 bob=P["位置取得"](sceneLinks[0][1])
+            変数 dx=bob[0]-pin[0]
+            変数 dy=bob[1]-pin[1]
+            変数 dz=bob[2]-pin[2]
+            変数 err=abs(sqrt(dx*dx+dy*dy+dz*dz)-2)
+            もし err>maxError なら
+                maxError=err
+            終わり
+            もし dz>0.30 なら
+                positiveSwing=真
+            終わり
+            もし dz<-0.30 なら
+                negativeSwing=真
+            終わり
+        終わり
+    終わり
+
+    もし no==1 なら
+        exhibit_check(state["laps"]>=3,"3段の走路と回収口で複数回の循環が成立")
+        exhibit_check(長さ(sceneMarbles)==3,"循環中の展示球は3個")
+        各 entry を sceneMarbles の中:
+            exhibit_check(scene_marble_alive(entry),"床下や範囲外に展示球が消失しない")
+        終わり
+    それ以外もし no==2 なら
+        変数 fallen=0
+        各 body を objects の中:
+            もし body["fixed"]==偽 かつ abs(P["回転取得"](body["body"])[2])>40 なら
+                fallen=fallen+1
+            終わり
+        終わり
+        exhibit_check(fallen==18,"最初の一押しが18枚すべてに伝わる")
+    それ以外もし no==3 なら
+        exhibit_check(長さ(sceneLinks)==5,"4本の振り子と1本のばね")
+        exhibit_check(maxError<0.01 かつ positiveSwing かつ negativeSwing,"2mの振り子は拘束を保ち左右を往復")
+    それ以外
+        変数 editable=0
+        変数 crownStable=偽
+        変数 testLanded=偽
+        各 body を objects の中:
+            変数 pos=P["位置取得"](body["body"])
+            もし body["fixed"]==偽 なら
+                editable=editable+1
+            終わり
+            もし body["label"]=="積み木・冠" なら
+                crownStable=abs(pos[1]-3.27)<0.05
+            終わり
+            もし body["label"]=="試験球" なら
+                testLanded=abs(pos[1]-0.48)<0.02
+            終わり
+        終わり
+        exhibit_check(editable==7,"展示用の6個と追加した試験球がすべて編集可能")
+        exhibit_check(crownStable かつ testLanded,"工作台の積み木は安定し試験球は床面で止まる")
+    終わり
+終わり
+// 観察で選択しただけの球は回収を続け、実ドラッグ中の球だけ待機する。
+scene_load(1)
+変数 marble=sceneMarbles[0][0]
+state["selected"]=marble
+P["位置設定"](marble,6.0,0.7,0)
+scene_tick(0.13)
+exhibit_check(state["laps"]==1 かつ P["位置取得"](marble)[1]>8.0,"クリック選択していてもマーブルが回収される")
+P["位置設定"](marble,6.0,0.7,0)
+ctrlMouse["dragId"]=marble
+scene_tick(0.13)
+exhibit_check(state["laps"]==1 かつ abs(P["位置取得"](marble)[1]-0.7)<0.001,"実ドラッグ中は勝手に巻き戻さない")
+ctrlMouse["dragId"]=-1
+scene_tick(0.13)
+exhibit_check(state["laps"]==2 かつ P["位置取得"](marble)[1]>8.0,"ドラッグを解除すれば回収を再開")
+
+// 剛体番号の再利用で、古い糸が新しい球へつながらないことを直接確認する。
+scene_load(3)
+変数 oldLink=sceneLinks[0]
+exhibit_check(scene_link_alive(oldLink),"既存の振り子は有効")
+exhibit_check(world_remove(oldLink[1]),"振り子の重りを削除")
+変数 replacement=world_ball(0,2,3,0.4,偽,1,sceneGold,"新しい球")
+exhibit_check(scene_link_alive(oldLink)==偽,"重りを削除して新しい球を置いても古い糸は無効")
+変数 otherLink=[oldLink[0],replacement,0,oldLink[3],oldLink[4]]
+exhibit_check(scene_link_alive(otherLink)==偽,"番号が再利用された場合もラベル不一致で拒絶")
+P["速度設定"](replacement,1,2,3)
+exhibit_check(scene_taut(otherLink)==偽 かつ P["速度取得"](replacement)[1]==2,"古いリンクが新しい球の速度を変えない")
+// ネイティブ側の旧ジョイントも破棄されているため、新しい球は自由落下できる。
+P["速度設定"](replacement,0,0,0)
+繰り返す frame から 1 を 60:
+    world_step(FIXED_DT)
+終わり
+変数 free=P["位置取得"](replacement)
+exhibit_check(abs(free[0])<0.001 かつ abs(free[2]-3)<0.001 かつ free[1]>1.65 かつ free[1]<1.75,"新しい球が旧ジョイントに拘束されず自由落下")
+world_finish()
+表示("SCENES_OK 4")

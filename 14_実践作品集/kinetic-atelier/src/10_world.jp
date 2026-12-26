@@ -1,0 +1,235 @@
+# 物理の窓口。ここから呼ぶ P は、はじむのネイティブ3D剛体エンジンです。
+# 画面上のメッシュ番号と、物理世界の剛体番号は別物として扱います。
+変数 objects = []
+変数 world_live = 偽
+変数 world_ticks = 0
+定数 WORLD_LIMIT = 128
+
+関数 world_real(v):
+    変数 t = typeof(v)
+    もし t != "数値" かつ t != "整数" なら
+        戻す 偽
+    終わり
+    # このアプリの寸法・力に無限大は不要。NaNも比較を通過できません。
+    戻す v >= -1000000 かつ v <= 1000000
+終わり
+
+関数 world_clamp_value(v, low, high):
+    もし v < low なら
+        戻す low
+    終わり
+    もし v > high なら
+        戻す high
+    終わり
+    戻す v
+終わり
+
+関数 world_valid3(x, y, z):
+    戻す world_real(x) かつ world_real(y) かつ world_real(z)
+終わり
+
+関数 world_color(rgb):
+    もし typeof(rgb) == "配列" なら
+        もし 長さ(rgb) == 3 なら
+            もし world_valid3(rgb[0], rgb[1], rgb[2]) なら
+                戻す [world_clamp_value(rgb[0],0,1), world_clamp_value(rgb[1],0,1), world_clamp_value(rgb[2],0,1)]
+            終わり
+        終わり
+    終わり
+    戻す [0.78,0.78,0.8]
+終わり
+
+関数 world_gravity(v):
+    もし world_live == 偽 または world_real(v) == 偽 なら
+        戻す 偽
+    終わり
+    state["gravity"] = world_clamp_value(v, -30, 30)
+    P["重力設定"](0, state["gravity"], 0)
+    # 静止したままの物体も、新しい重力に反応させます。
+    各 item を objects の中:
+        もし item["fixed"] == 偽 なら
+            P["スリープ設定"](item["body"], 偽)
+        終わり
+    終わり
+    戻す 真
+終わり
+
+関数 world_finish():
+    もし world_live なら
+        P["物理ワールド削除"]()
+    終わり
+    world_live = 偽
+    world_ticks = 0
+    objects = []
+    state["selected"] = -1
+    戻す 真
+終わり
+
+関数 world_reset():
+    world_finish()
+    world_live = P["物理ワールド作成"]()
+    もし world_live == 偽 なら
+        戻す 偽
+    終わり
+    P["サブステップ設定"](4)
+    world_gravity(state["gravity"])
+    戻す 真
+終わり
+
+関数 world_valid_dims(a, b, c):
+    もし world_valid3(a,b,c) == 偽 なら
+        戻す 偽
+    終わり
+    戻す a >= 0.02 かつ b >= 0.02 かつ c >= 0.02 かつ a <= 100 かつ b <= 100 かつ c <= 100
+終わり
+
+関数 world_new_body(x,y,z,fixed,mass):
+    もし world_live == 偽 または 長さ(objects) >= WORLD_LIMIT なら
+        戻す -1
+    終わり
+    もし world_valid3(x,y,z) == 偽 または world_real(mass) == 偽 なら
+        戻す -1
+    終わり
+    もし abs(x) > 100 または abs(y) > 100 または abs(z) > 100 なら
+        戻す -1
+    終わり
+    もし typeof(fixed) != "真偽" または (fixed == 偽 かつ mass <= 0) なら
+        戻す -1
+    終わり
+    変数 bodyId = P["剛体作成"]()
+    もし bodyId >= 0 なら
+        P["位置設定"](bodyId,x,y,z)
+        P["質量設定"](bodyId,world_clamp_value(mass,0.05,200))
+    終わり
+    戻す bodyId
+終わり
+
+関数 world_register(bodyId,kind,sx,sy,sz,fixed,rgb,label):
+    # この順序が重要。質量・コライダー設定後に固定化して逆質量を0にします。
+    もし fixed なら
+        P["剛体タイプ設定"](bodyId,2)
+    終わり
+    P["物理マテリアル設定"](bodyId,0.16,0.44,0.55)
+    P["減衰設定"](bodyId,0.03,0.12)
+    追加(objects, {"body":bodyId,"kind":kind,"sx":sx,"sy":sy,"sz":sz,"fixed":fixed,"color":world_color(rgb),"label":label})
+    戻す bodyId
+終わり
+
+関数 world_box(x,y,z,sx,sy,sz,rx,ry,rz,fixed,mass,rgb,label):
+    もし world_valid_dims(sx,sy,sz) == 偽 または world_valid3(rx,ry,rz) == 偽 なら
+        戻す -1
+    終わり
+    変数 bid = world_new_body(x,y,z,fixed,mass)
+    もし bid < 0 なら
+        戻す -1
+    終わり
+    # APIには箱の「半分の寸法」、描画と作品の設計値には全幅を渡します。
+    P["箱コライダー"](bid,sx/2,sy/2,sz/2)
+    P["回転設定"](bid,rx,ry,rz)
+    戻す world_register(bid,"box",sx,sy,sz,fixed,rgb,label)
+終わり
+
+関数 world_ball(x,y,z,radius,fixed,mass,rgb,label):
+    もし world_real(radius) == 偽 なら
+        戻す -1
+    終わり
+    もし radius < 0.02 または radius > 20 なら
+        戻す -1
+    終わり
+    変数 bid = world_new_body(x,y,z,fixed,mass)
+    もし bid < 0 なら
+        戻す -1
+    終わり
+    P["球コライダー"](bid,radius)
+    戻す world_register(bid,"ball",radius*2,radius*2,radius*2,fixed,rgb,label)
+終わり
+
+関数 world_capsule(x,y,z,radius,height,fixed,mass,rgb,label):
+    もし world_real(radius) == 偽 または world_real(height) == 偽 なら
+        戻す -1
+    終わり
+    もし radius < 0.02 または radius > 20 または height < 0.02 または height > 60 なら
+        戻す -1
+    終わり
+    変数 bid = world_new_body(x,y,z,fixed,mass)
+    もし bid < 0 なら
+        戻す -1
+    終わり
+    # heightは円柱の直線部分。両端の半球を含めた全高はheight+2rです。
+    P["カプセルコライダー"](bid,radius,height)
+    戻す world_register(bid,"capsule",radius*2,height+radius*2,radius*2,fixed,rgb,label)
+終わり
+
+関数 world_index(bodyId):
+    変数 i = 0
+    条件 i < 長さ(objects) の間
+        もし objects[i]["body"] == bodyId なら
+            戻す i
+        終わり
+        i = i + 1
+    終わり
+    戻す -1
+終わり
+
+関数 world_find(bodyId):
+    変数 i = world_index(bodyId)
+    もし i < 0 なら
+        戻す 無
+    終わり
+    戻す objects[i]
+終わり
+
+関数 world_remove(bodyId):
+    変数 i = world_index(bodyId)
+    もし i < 0 なら
+        戻す 偽
+    終わり
+    # 固定された床や装置の支柱は消さない。実験の土台を保持します。
+    もし objects[i]["fixed"] なら
+        戻す 偽
+    終わり
+    P["剛体削除"](bodyId)
+    削除(objects,i)
+    もし state["selected"] == bodyId なら
+        state["selected"] = -1
+    終わり
+    戻す 真
+終わり
+
+関数 world_impulse(bodyId,x,y,z):
+    変数 obj = world_find(bodyId)
+    もし obj == 無 または world_valid3(x,y,z) == 偽 なら
+        戻す 偽
+    終わり
+    もし obj["fixed"] なら
+        戻す 偽
+    終わり
+    P["衝撃追加"](bodyId,world_clamp_value(x,-80,80),world_clamp_value(y,-80,80),world_clamp_value(z,-80,80))
+    戻す 真
+終わり
+
+関数 world_step(dt):
+    もし world_live == 偽 または world_real(dt) == 偽 なら
+        戻す 偽
+    終わり
+    もし dt <= 0 または dt > 0.05 なら
+        戻す 偽
+    終わり
+    P["物理更新"](dt)
+    world_ticks = world_ticks + 1
+    # 画面外に落ちたものは間引いて破棄。逆順なら削除で要素を飛ばしません。
+    もし world_ticks % 20 == 0 なら
+        変数 i = 長さ(objects) - 1
+        条件 i >= 0 の間
+            変数 obj = objects[i]
+            もし obj["fixed"] == 偽 なら
+                変数 pos = P["位置取得"](obj["body"])
+                もし world_valid3(pos[0],pos[1],pos[2]) == 偽 または abs(pos[0]) > 60 または abs(pos[2]) > 60 または pos[1] < -15 または pos[1] > 60 なら
+                    world_remove(obj["body"])
+                終わり
+            終わり
+            i = i - 1
+        終わり
+    終わり
+    戻す 真
+終わり

@@ -1,0 +1,11 @@
+hajimu_packages/
+.venv/
+__pycache__/
+*.pyc
+.working/
+qa-output/
+*.log
+.DS_Store
+
+# 配布物は固定ハッシュ・来歴・再ビルド用の差分がそろったこの1本だけ。
+!native/physics_lab.hjp

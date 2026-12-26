@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "engine_3d": {
+      "version": "2.0.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_engine_3d.git",
+      "commit": "8c9080c264b4291dc7cd32c8b7ab1469fca2bf34",
+      "distribution": "source",
+      "macos-arm64": "036d2619a7d980a182c04ef298f4679e7b13b7cef657b48db1cebdad46371f81",
+      "linux-x64": "840685b41de8c5252b1ea896fbfb0258b94a864d37b5dc06c131d37414b364a5",
+      "windows-x64": "bab3dd51ac9473aa65db0fdce17eb65e79fef6ac82a746ccaaa14a4844d2d6ec"
+    },
+    "engine_physics": {
+      "version": "1.0.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_engine_physics.git",
+      "commit": "8285a38723d3df09dafe65423767d803eaa735ff",
+      "distribution": "source",
+      "macos-arm64": "b2a10220afddbd6b465554acb411d8a3fcb62e771f41b3951a92a1a66d300d7a",
+      "linux-x64": "39816fb6a8ac480de5fc41b67b01230f4dc70015b8df9eaf25a1ad2c32d10b74",
+      "windows-x64": "31a9b8840933b070bd0437b81102519161f4d0c93d8f48bc5352f99e8a480ffd"
+    }
+  }
+}

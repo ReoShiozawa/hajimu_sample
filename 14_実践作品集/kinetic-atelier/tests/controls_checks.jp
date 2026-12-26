@@ -1,0 +1,229 @@
+// ウィンドウを開かず、実物の剛体とアプリ本体のコマンドを使う回帰試験。
+// Pythonのテストランナーはファイルの連結と終了コードの検査だけを行う。
+変数 ct_passed = 0
+state["camYaw"]=0
+state["camPitch"]=0
+state["camDist"]=10
+state["camX"]=0
+state["camY"]=2
+state["camZ"]=0
+関数 ct_check(ok,label):
+    ct_passed=ct_passed+1
+    表明(ok,label)
+    表示("PASS "+label)
+終わり
+ct_check(controls_fov()==44,"FOV")
+// 画角・アスペクト比・クリッピング境界を検証。
+変数 centerRay=controls_ray(500,250,1000,500)
+ct_check(abs(centerRay[3])+abs(centerRay[4])+abs(centerRay[5]+1)<0.000001,"central perspective ray")
+変数 rightRay=controls_ray(1000,250,1000,500)
+ct_check(rightRay[3]>0.62 かつ rightRay[5]<-0.77,"right edge perspective")
+変数 topRay=controls_ray(500,0,1000,500)
+ct_check(topRay[4]>0.37 かつ topRay[4]<0.38,"top edge perspective")
+ctrl_zoom(200)
+ct_check(state["camDist"]==4.5,"zoom near clamp")
+ctrl_zoom(-200)
+ctrl_zoom(-200)
+ct_check(state["camDist"]==52,"zoom far clamp")
+ctrl_orbit(-370,200)
+ct_check(state["camYaw"]==350 かつ state["camPitch"]==84,"orbit clip/wrap")
+state["camYaw"]=0
+state["camPitch"]=0
+state["camDist"]=10
+world_reset()
+// 時間が進んでいる通常モードでも、物理エンジンの現在の形状で物体を選ぶ。
+変数 floorId=world_box(0,-0.4,0,16,0.8,12,0,0,0,真,1,[0.1,0.1,0.1],"floor")
+変数 first=world_ball(0,2,0,0.55,偽,1,[1,0.3,0],"a")
+world_step(1/120)
+ct_check(ctrl_pick(centerRay)==first,"actual physical ray picks sphere")
+ct_check(ctrl_pick([0,5,3,0,-1,0])==-1,"fixed floor cannot be selected")
+ct_check(ctrl_pick([0,8,0,0,1,0])==-1,"sky clears selection")
+controls_command("B",centerRay)
+ct_check(len(objects)==3 かつ state["selected"]>=0,"spawn ball")
+controls_command("N",centerRay)
+ct_check(len(objects)==4 かつ world_find(state["selected"])["kind"]=="box","spawn box")
+controls_command("C",centerRay)
+ct_check(len(objects)==5 かつ world_find(state["selected"])["kind"]=="capsule","spawn capsule")
+controls_command("TAB",centerRay)
+ct_check(state["selected"]==first,"cycle wraps ignores floor")
+controls_command("I",centerRay)
+ct_check(P["速度取得"](first)[1]>0,"impulse changes velocity")
+controls_command("F",centerRay)
+ct_check(abs(state["camY"]-P["位置取得"](first)[1])<0.001,"focus selected")
+controls_command("X",centerRay)
+ct_check(len(objects)==4 かつ state["selected"]==-1,"delete selected")
+state["selected"]=floorId
+ct_check(controls_command("X",centerRay)==偽 かつ len(objects)==4,"cannot delete fixed")
+controls_command("G",centerRay)
+ct_check(abs(state["gravity"]+1.62)<0.001,"moon gravity")
+controls_command("G",centerRay)
+ct_check(abs(state["gravity"]+24.79)<0.001,"jupiter gravity")
+controls_command("G",centerRay)
+ct_check(abs(state["gravity"])<0.001,"zero gravity")
+controls_command("G",centerRay)
+ct_check(abs(state["gravity"]+9.81)<0.001,"earth gravity")
+controls_command("V",centerRay)
+ct_check(state["speed"]==0.25,"speed quarter")
+controls_command("V",centerRay)
+ct_check(state["speed"]==0.5,"speed half")
+controls_command("V",centerRay)
+ct_check(state["speed"]==1,"speed normal")
+controls_command("SPACE",centerRay)
+controls_command("Y",centerRay)
+ct_check(state["paused"] かつ state["stepOnce"],"single step flagged")
+controls_command("L",centerRay)
+ct_check(state["quality"]==偽,"quality toggle")
+controls_command("H",centerRay)
+ct_check(state["helpOpen"],"help toggle")
+controls_command("4",centerRay)
+ct_check(state["scene"]==4 かつ state["selected"]==-1,"switch scenes")
+controls_command("ESC",centerRay)
+ct_check(state["quit"],"exit")
+world_finish()
+world_reset()
+// 一度も物理を進めず配置・移動・回転。停止したスクリーンと選択が一致するか。
+state["paused"]=真
+state["gravity"]=0
+world_gravity(0)
+変数 a=world_ball(-2,2,0,0.6,偽,1,[0.8,0.4,0.1],"A")
+変数 b=world_box(0,2,0,1,2,0.6,0,40,10,偽,1,[1,0.8,0.3],"B")
+変数 c=world_capsule(2,2,0,0.3,1.2,偽,1,[0,0.4,0.8],"C")
+ct_check(ctrl_pick([-2,2,8,0,0,-1])==a,"unstepped sphere selectable while paused")
+ct_check(ctrl_pick([0,2,8,0,0,-1])==b,"unstepped rotated box selectable while paused")
+ct_check(ctrl_pick([2,2,8,0,0,-1])==c,"capsule side selectable")
+ct_check(ctrl_pick([2,5,0,0,-1,0])==c,"capsule cap selectable along its axis")
+ct_check(ctrl_pick([2,2.88,8,0,0,-1])==c,"capsule rounded cap selectable")
+ct_check(ctrl_pick([2.29,2.88,8,0,0,-1])==-1,"capsule rounded corner rejects outside")
+P["回転設定"](c,0,0,90)
+ct_check(ctrl_pick([2.8,2,8,0,0,-1])==c,"capsule rotates with its body")
+ct_check(ctrl_pick([2,2.88,8,0,0,-1])==-1,"rotated capsule rejects old endpoint")
+変数 dRay=[-2,8,6,0,-sqrt(0.5),-sqrt(0.5)]
+ct_check(ctrl_begin_drag(dRay),"start drag (native kinematic)")
+ctrl_drag_to([1,8,6,0,-sqrt(0.5),-sqrt(0.5)])
+ct_check(abs(P["位置取得"](a)[0]-1)<0.0001 かつ abs(P["位置取得"](a)[1]-2)<0.0001,"drag translates keeping original height")
+ct_check(ctrl_pick([1,2,8,0,0,-1])==a,"paused teleport instantly selectable at new position")
+ct_check(ctrl_pick([-2,2,8,0,0,-1])==-1,"paused teleport no stale old selection")
+ctrl_end_drag()
+world_impulse(a,0,2,0)
+ct_check(P["速度取得"](a)[1]>1,"release restores dynamic mass")
+変数 wall = world_box(1,2,3,2.5,2.5,0.5,0,0,0,真,1,[1,1,1],"stop")
+ct_check(ctrl_pick([1,2,8,0,0,-1])==-1,"foreground fixed box blocks hidden object")
+ct_check(world_ticks==0,"all paused edits preserve exact simulation time")
+world_finish()
+// 実験台の実寸・中心を変えても、外接形状全体が台上に収まること。
+world_reset()
+state["helpOpen"]=偽
+state["paused"]=真
+変数 smaller=world_box(2,0.2,1,12,0.6,8,0,0,0,真,1,[0.1,0.2,0.3],"実験台")
+変数 farRay=[40,5,40,0,-1,0]
+変数 edgeBox=ctrl_spawn("box",farRay)
+変数 edgeOb=world_find(edgeBox)
+変数 edgeExt=ctrl_extents(edgeOb)
+変数 edgePos=P["位置取得"](edgeBox)
+ct_check(edgeBox>=0 かつ edgePos[0]+edgeExt[0]<8 かつ edgePos[2]+edgeExt[2]<5,"spawn clamps whole rotated box to actual table")
+ct_check(edgePos[1]-edgeExt[1]>0.5,"spawn respects raised table surface")
+変数 edgeBall=ctrl_spawn("ball",[-40,5,-40,0,-1,0])
+変数 ballPos=P["位置取得"](edgeBall)
+ct_check(ballPos[0]-0.48>-4 かつ ballPos[2]-0.48>-3,"spawn clamps negative table edges")
+変数 stacked=ctrl_spawn("box",farRay)
+変数 stackedPos=P["位置取得"](stacked)
+ct_check(stackedPos[1]-0.475>edgePos[1]+0.475,"overlapping spawn is raised clear")
+変数 cap=ctrl_spawn("capsule",[2,7,1,0,-1,0])
+変数 capPos=P["位置取得"](cap)
+ct_check(capPos[1]-0.745>0.5,"full capsule height clears raised surface")
+P["回転設定"](cap,0,0,90)
+変数 capExt=ctrl_extents(world_find(cap))
+ct_check(abs(capExt[0]-0.745)<0.0001 かつ abs(capExt[1]-0.32)<0.0001,"bounds follow capsule rotation")
+変数 capRay=[2,capPos[1]+5,6,0,-sqrt(0.5),-sqrt(0.5)]
+ct_check(ctrl_begin_drag(capRay),"start rotated capsule drag")
+ctrl_drag_to([38,capPos[1]+5,-30,0,-sqrt(0.5),-sqrt(0.5)])
+変数 movedCap=P["位置取得"](cap)
+ct_check(movedCap[0]+capExt[0]<8 かつ movedCap[2]-capExt[2]>-3,"drag clamps full shape to actual table")
+ctrl_end_drag()
+ct_check(world_ticks==0,"clamped edits do not advance time")
+world_finish()
+world_reset()
+state["paused"]=偽
+state["camYaw"]=0
+state["camPitch"]=25
+state["camDist"]=10
+state["camX"]=0
+state["camY"]=2
+state["camZ"]=0
+変数 clicked=world_ball(0,2,0,0.6,偽,1,[0.1,0.8,0.2],"click target")
+変数 pointerRay=controls_ray(500,350,1000,700)
+ct_check(ctrl_pick(pointerRay)==clicked,"unstepped running spawn instantly selectable")
+// SDLウィンドウの代わりに、同じ論理ピクセル・ボタン状態を入力関数へ渡す。
+関数 ptr(x,y,w,h,l,r,shift):
+    ctrl_pointer_tick(x,y,w,h,l,r,shift)
+終わり
+ptr(500,350,1000,700,偽,偽,偽)
+state["selected"]=-1
+ptr(500,350,1000,700,真,偽,偽)
+ptr(500,350,1000,700,偽,偽,偽)
+ct_check(state["selected"]==clicked,"left press/release selects")
+ptr(100,35,1000,700,真,偽,偽)
+ptr(100,35,1000,700,偽,偽,偽)
+ct_check(state["selected"]==clicked,"title HUD absorbs click")
+ptr(850,660,1000,700,真,偽,偽)
+ptr(850,660,1000,700,偽,偽,偽)
+ct_check(state["selected"]==clicked,"selection HUD absorbs click")
+state["selected"]=-1
+ptr(470,350,1000,700,真,偽,偽)
+ptr(500,350,1000,700,偽,偽,偽)
+ct_check(state["selected"]==-1,"release beyond threshold is not a click")
+// Shift+ドラッグの時、右ボタンを重ねてもカメラを動かさない。
+ptr(500,350,1000,700,真,偽,真)
+ct_check(ctrlMouse["dragId"]==clicked,"pointer Shift begins actual body editing")
+変数 oldYaw=state["camYaw"]
+変数 oldX=state["camX"]
+ptr(548,350,1000,700,真,真,偽)
+ct_check(P["位置取得"](clicked)[0]>0.1,"pointer drag moves body despite modifier release")
+ct_check(oldYaw==state["camYaw"] かつ oldX==state["camX"],"second button cannot pan or orbit during body drag")
+ptr(548,350,1000,700,偽,真,偽)
+ptr(650,350,1000,700,偽,真,偽)
+ct_check(ctrlMouse["dragId"]==-1 かつ oldX==state["camX"],"remaining button cannot hijack completed gesture")
+ptr(650,350,1000,700,偽,偽,偽)
+ptr(650,350,1000,700,偽,真,偽)
+ptr(670,350,1000,700,偽,真,偽)
+ct_check(state["camX"]<oldX,"right pan starts after all buttons released")
+ptr(670,350,1000,700,偽,偽,偽)
+controls_command("F",pointerRay)
+ptr(500,350,1000,700,真,偽,真)
+ct_check(ctrlMouse["dragId"]==clicked,"grab after focus")
+ptr(500,350,800,600,真,偽,真)
+ct_check(ctrlMouse["dragId"]==-1,"resize releases grabbed body")
+変数 afterResize=P["位置取得"](clicked)
+ptr(550,360,800,600,真,偽,真)
+ct_check(abs(P["位置取得"](clicked)[0]-afterResize[0])<0.0001,"resize does not teleport body after release")
+ptr(550,360,800,600,偽,偽,偽)
+controls_command("I",pointerRay)
+ct_check(P["速度取得"](clicked)[1]>1,"resize release restores dynamic body")
+state["selected"]=clicked
+ptr(400,300,800,600,真,偽,真)
+ptr(-1,300,800,600,真,偽,真)
+ct_check(ctrlMouse["dragId"]==-1,"leaving the window releases grabbed body")
+ptr(400,300,800,600,偽,偽,偽)
+state["helpOpen"]=真
+state["selected"]=-1
+ptr(400,300,800,600,真,偽,偽)
+ptr(400,300,800,600,偽,偽,偽)
+ct_check(state["selected"]==-1,"open help prevents click-through")
+state["helpOpen"]=偽
+ptr(400,300,800,600,真,偽,偽)
+controls_command("4",pointerRay)
+ptr(400,300,800,600,偽,偽,偽)
+ct_check(state["selected"]==-1,"scene switching cancels pending click")
+world_finish()
+world_reset()
+state["paused"]=真
+変数 tower=world_box(0,8,0,4,16,4,0,0,0,真,1,[0.1,0.2,0.3],"filled column")
+ct_check(ctrl_spawn("ball",[0,6,6,0,0,-1])==-1,"refuse a spawn if safe height exceeds limit")
+繰り返す i から 1 を WORLD_LIMIT-1:
+    world_ball(-20,2+i*0.1,-20,0.2,偽,1,[0.1,0.8,0.2],"cap")
+終わり
+ct_check(len(objects)==WORLD_LIMIT,"capacity setup")
+ct_check(ctrl_spawn("ball",[0,6,0,0,-1,0])==-1 かつ len(objects)==WORLD_LIMIT,"object cap rejects additional creation")
+world_finish()
+// 数だけでなくラベル付き個別検査も残す。途中の表明失敗は即座に非ゼロ終了。
+表示("CONTROLS_OK " + 文字列化(ct_passed))

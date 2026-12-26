@@ -108,6 +108,17 @@ def run_inventory(db: Path | None, demo: bool) -> int:
     return subprocess.run(command, cwd=app).returncode
 
 
+def run_atelier(scene: int, setup: bool, frames: int) -> int:
+    """工房はレポートを保存せず、ウィンドウ内で完結する。設定時だけ通信する。"""
+    app = ROOT / "kinetic-atelier"
+    command = [sys.executable, str(app / "run.py")]
+    if setup:
+        command.append("--setup")
+    else:
+        command.extend(["--scene", str(scene), "--frames", str(frames)])
+    return subprocess.run(command, cwd=app).returncode
+
+
 def doctor() -> int:
     """環境情報を表示するだけ。設定変更や依存のダウンロードは行わない。"""
     print(f"Python: {platform.python_version()} / {sys.executable}")
@@ -121,7 +132,7 @@ def doctor() -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     """各作品が受け取れる引数を定義する。解析と実行を分けてテストしやすくする。"""
-    parser = argparse.ArgumentParser(description="はじむ 実践3作品 Pro")
+    parser = argparse.ArgumentParser(description="はじむ実践作品集：4つの作品から選んで起動")
     sub = parser.add_subparsers(dest="project", required=True)
 
     for key, label in (("sales", "文化祭の採算帳"), ("science", "振り子実験室")):
@@ -139,6 +150,13 @@ def build_parser() -> argparse.ArgumentParser:
     desktop = sub.add_parser("inventory", help="棚番")
     desktop.add_argument("--demo", action="store_true", help="Pro版専用の練習データ")
     desktop.add_argument("--db", type=Path, help="保存先データベース")
+    atelier = sub.add_parser("atelier", help="はじむ物理工房（ネイティブ3D）")
+    atelier.add_argument("--scene", type=int, choices=range(1, 5), default=1,
+                         help="実験台：1=マーブル、2=ドミノ、3=振り子、4=自由工作台")
+    atelier.add_argument("--setup", action="store_true",
+                         help="公式パッケージを作品内に準備（初回のみ通信、ウィンドウは開かない）")
+    atelier.add_argument("--frames", type=int, default=0,
+                         help="指定フレーム数で終了する動作確認用。普段は省略")
     sub.add_parser("doctor", help="環境の概要を表示（設定変更なし）")
     return parser
 
@@ -147,6 +165,8 @@ def main() -> int:
     args = build_parser().parse_args()
     if args.project == "doctor":
         return doctor()
+    if args.project == "atelier":
+        return run_atelier(args.scene, args.setup, args.frames)
     if args.project == "inventory":
         return run_inventory(args.db, args.demo)
     # 作品専用の引数だけが違うので、他作品にない属性はNoneにする。

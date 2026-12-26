@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "name": "sample-discord",
+  "version": "1.0.0",
+  "entry": "02_connect_bot.jp",
+  "dependencies": {
+    "hajimu_discord": {
+      "version": "2.3.1"
+    }
+  }
+}

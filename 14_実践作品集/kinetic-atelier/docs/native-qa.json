@@ -1,0 +1,91 @@
+{
+  "checked_at_utc": "2026-12-26T02:45:48+00:00",
+  "system": "macOS arm64",
+  "os_version": "26.4.1",
+  "runtime_sha256": "57125a4daec9415a8f5956e8d99f6013084a99eccddf2810143f7de85658bb32",
+  "dependency_hashes": {
+    "atelier.jp": "33bc565954e25f09a7c42aad372b44b9f3fab062a856e372844b3a64529c0ca3",
+    "native/physics_lab.hjp": "ef6951d6a949f0b65bde1f7fe944582821e7d97a8b3965cb46a3b5d124204c27",
+    "hajimu.lock": "6a3d6eb1d8aafab5ca40c29c8e349ba9a2e53b7776c7c1fbaf89fe1cb18ede20",
+    "hajimu_packages/engine_3d/hajimu-prebuilt.hjp": "036d2619a7d980a182c04ef298f4679e7b13b7cef657b48db1cebdad46371f81",
+    "hajimu_packages/engine_physics/hajimu-prebuilt.hjp": "b2a10220afddbd6b465554acb411d8a3fcb62e771f41b3951a92a1a66d300d7a"
+  },
+  "render_assets_sha256": "8cbd232b566531e850de441b4e346ca7964786ff23532f0e56ec730d4fa65da0",
+  "render_tests": [
+    {
+      "pixels": [
+        2240,
+        1504
+      ],
+      "sample_color_count": 2479,
+      "sample_stddev": 54.55,
+      "scene": 1,
+      "end_scene": 2,
+      "frames": 350,
+      "physics_ticks": 395
+    },
+    {
+      "pixels": [
+        2240,
+        1504
+      ],
+      "sample_color_count": 2123,
+      "sample_stddev": 63.74,
+      "scene": 2,
+      "end_scene": 3,
+      "frames": 350,
+      "physics_ticks": 473
+    },
+    {
+      "pixels": [
+        2240,
+        1504
+      ],
+      "sample_color_count": 1982,
+      "sample_stddev": 63.48,
+      "scene": 3,
+      "end_scene": 4,
+      "frames": 350,
+      "physics_ticks": 486
+    },
+    {
+      "pixels": [
+        2240,
+        1504
+      ],
+      "sample_color_count": 1469,
+      "sample_stddev": 64.04,
+      "scene": 4,
+      "end_scene": 1,
+      "frames": 350,
+      "physics_ticks": 461
+    }
+  ],
+  "verified_keys": [
+    "4",
+    "SPACE",
+    "B",
+    "N",
+    "C",
+    "TAB",
+    "I",
+    "F",
+    "X",
+    "Y",
+    "G",
+    "V",
+    "L",
+    "H",
+    "R",
+    "ESC"
+  ],
+  "screenshots_sha256": {
+    "help.png": "d2bda8e6bbd0faf35879724debf9173215f6a4f4d00fc821d42ae8e66761710c",
+    "scene-1.png": "1d3b2aa0fbb48710d64b9baacad130bfc9b203012128abb5ceab34028b1f62de",
+    "scene-2-action.png": "9e2a1ea6e68b9ebb4869102aa87b6f98d5dddca712b3abd04695bd545642711e",
+    "scene-2.png": "36e54e098856832b88c475ae441152977ba5776936b98ef1a312e925e2b273c6",
+    "scene-3.png": "1d0494b745576ab611916a8382e77ce0b0ea291c6280fc131425eed906c50317",
+    "scene-4.png": "8472f7298e399b9fabb2cdfa42e4ef0e6672891cc498e3987913f4404c397e67"
+  },
+  "additional": "Input trace uses the original .jp plus a read-only state print immediately after controls_tick; physical keyboard/mouse events are sent only to the process under test. The four render tests and the T-activated domino capture use the real unmodified launcher."
+}

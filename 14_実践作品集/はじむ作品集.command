@@ -9,8 +9,11 @@ fi
 
 # AppleScriptは選択ダイアログだけを担当する。
 # キャンセルなら正常終了し、Pythonを実行しない。
-choice="$(osascript -e 'choose from list {"文化祭の採算帳", "棚番", "振り子実験室"} with title "はじむ 実践作品 Pro" with prompt "使う作品を選んでください。" OK button name "開く" cancel button name "閉じる"' 2>/dev/null)" || exit 0
+choice="$(osascript -e 'choose from list {"文化祭の採算帳", "棚番", "振り子実験室", "はじむ物理工房"} with title "はじむ 実践作品 Pro" with prompt "使う作品を選んでください。" OK button name "開く" cancel button name "閉じる"' 2>/dev/null)" || exit 0
 case "$choice" in
+  はじむ物理工房)
+    python3 launch.py atelier
+    ;;
   棚番)
     # 練習・通常を分けることで、学習中に通常の台帳を変更しない。
     mode="$(osascript -e 'choose from list {"練習台帳（サンプル）", "本番台帳（自分の備品）"} with title "棚番" with prompt "台帳を選んでください。" OK button name "開く" cancel button name "閉じる"' 2>/dev/null)" || exit 0
