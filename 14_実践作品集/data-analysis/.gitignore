@@ -1,0 +1,8 @@
+.dev/
+.plugins/
+__pycache__/
+festival-*/
+# 生成帳票は販売明細を含むため、任意の出力先でもGitに追加しない。
+report.xlsx
+report.html
+trends.svg

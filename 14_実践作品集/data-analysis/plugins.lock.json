@@ -1,0 +1,23 @@
+{
+  "hajimu_dataframe": {
+    "version": "0.3.1",
+    "commit": "f0259d2fb40059fc505c1df947fdcc8561451025",
+    "macos-arm64": "b55e03e97037d7e8de3f1e36e2ed46873439e904a1f0854aa30a27df6b80d064",
+    "linux-x64": "105fe070d0eaf45cc1631682051c2ff05ab4ed2fdb9f2fcc245e5a875db7b8a5",
+    "windows-x64": "29cd6d8a5f3d56469bef7b33f27d9466e35b849fec9482811b42f9f4e1c160ce"
+  },
+  "hajimu_plot": {
+    "version": "0.3.1",
+    "commit": "784065e9643abd745db81050e1046ab21837912a",
+    "macos-arm64": "20720efa270c2a4f696529d9a09e5aba72b97e978cf963a63ab07c9c47396f15",
+    "linux-x64": "9aeef444a27df7781c3a7cc45203e6e94f6c9b3777737aa10dc02b0533415024",
+    "windows-x64": "c32ce7be774515055d7add070aff56fe81c31603533e02507cf7dc5f0b6a6cc7"
+  },
+  "jp_cel": {
+    "version": "0.2.0",
+    "commit": "b72d48e72b920087d9cd6ade17a44a1cc498d743",
+    "macos-arm64": "744f9e54dbf1d43b924febeaed289e09af5d58f6e0f5449a5dfca904acc6f147",
+    "linux-x64": "5368e8cdf1f02f3338d57d4dd0bb3ebc55c51b712fe322736e14328e722bbc32",
+    "windows-x64": "81171e35d46933d5398855e1f9f1f2ba24f0de3aff30409fa867d82157abe0a9"
+  }
+}

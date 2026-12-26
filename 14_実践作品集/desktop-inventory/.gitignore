@@ -1,0 +1,11 @@
+.working/
+.build/
+*.app/
+__pycache__/
+*.sqlite3*
+*.db
+*.ppm
+.DS_Store
+
+# 各PCで入手する公式ネイティブ依存。再配布しない。
+hajimu_packages/

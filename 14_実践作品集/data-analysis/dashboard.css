@@ -1,0 +1,769 @@
+/* 基本の色・余白。CSS変数を使い、作品全体の配色を一か所で変更する。 */
+:root {
+    color-scheme: light;
+    --ink: #18313d;
+    --muted: #526773;
+    --line: #dce5e8;
+    --paper: #fff;
+    --bg: #edf2f3;
+    --accent: #0b716b;
+    --warning: #a82b31;
+    --soft: #e6f1ee;
+    --radius: 8px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+    line-height: 1.6;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+a {
+    color: var(--accent);
+}
+
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible {
+    outline: 3px solid #c27a06;
+    outline-offset: 3px;
+}
+
+/* キーボード操作と本文への移動。 */
+.skip {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    padding: .5rem;
+    background: white;
+    z-index: 10;
+}
+
+.skip:focus {
+    top: 1rem;
+}
+
+/* ヘッダー：タイトル、成果物の保存、印刷。 */
+header {
+    background: #163849;
+    color: white;
+}
+
+.top {
+    max-width: 1320px;
+    margin: auto;
+    padding: 16px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.wordmark {
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: .01em;
+}
+
+.wordmark .mark {
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #163849;
+    background: #cde7dc;
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    font-size: 24px;
+}
+
+.wordmark small {
+    font-weight: 600;
+    font-size: 12px;
+    color: #9dd5ca;
+}
+
+.wordmark p {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 400;
+    color: #d6e2e6;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: #163849;
+    background: #f4fbf9;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 9px 14px;
+}
+
+.button.subtle {
+    background: transparent;
+    border-color: #7c9ba9;
+    color: white;
+}
+
+/* メインレポートと見出し。 */
+main {
+    max-width: 1320px;
+    margin: auto;
+    padding: 28px 30px 40px;
+}
+
+.report-intro {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+h1 {
+    font-size: clamp(21px,3vw,32px);
+    font-weight: 700;
+    margin: 2px 0;
+    letter-spacing: -.025em;
+}
+
+.status {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 1px 0 12px;
+}
+
+.badge {
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #b1cdc9;
+    background: #e7f3f0;
+    color: #235b57;
+    border-radius: 4px;
+    padding: 4px 8px;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    border-bottom: 1px solid #becdd2;
+    padding: 5px 0 10px;
+    margin-bottom: 24px;
+}
+
+nav a {
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--muted);
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+section {
+    margin-bottom: 28px;
+    scroll-margin: 16px;
+}
+
+h2 {
+    margin: 0 0 12px;
+    font-size: 21px;
+    line-height: 1.4;
+    letter-spacing: -.015em;
+}
+
+h3 {
+    font-size: 16px;
+    margin: 0 0 2px;
+}
+
+p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* 全体KPIカードと概要の数値。 */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+}
+
+.metric {
+    background: var(--paper);
+    padding: 16px 17px 13px;
+    border: 1px solid var(--line);
+    border-top: 3px solid #adbdc4;
+    border-radius: var(--radius);
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.metric.accent {
+    border-top-color: var(--accent);
+    background: #f7fcfa;
+}
+
+.metric-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.metric strong {
+    font-size: clamp(17px,2.1vw,29px);
+    line-height: 1.25;
+    font-weight: 730;
+    letter-spacing: -.04em;
+    overflow-wrap: anywhere;
+}
+
+.metric-sub {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.mini-stats {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    background: white;
+    margin: 12px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.mini-stats div {
+    padding: 11px 16px;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+}
+
+.mini-stats div:last-child {
+    border-right: none;
+}
+
+dt {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: break-word;
+}
+
+/* グラフと店舗比較。棒は同じ尺度、目標は縦線で表現する。 */
+.figures {
+    display: grid;
+    grid-template-columns: minmax(0,1.7fr) minmax(0,1fr);
+    gap: 12px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 19px;
+    min-width: 0;
+}
+
+.chart-scroll {
+    overflow: auto;
+}
+
+.chart-scroll svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 530px;
+}
+
+.rank-list {
+    max-height: 470px;
+    overflow: auto;
+}
+
+.rank-row {
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+}
+
+.rank-row:last-child {
+    border: none;
+}
+
+.rank-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 15px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.rank-title .amount {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.bar-track {
+    height: 10px;
+    background: #eef2f2;
+    border-radius: 2px;
+    margin: 6px 0;
+    position: relative;
+}
+
+.bar-track span {
+    display: block;
+    height: 100%;
+    background: #0b716b;
+    border-radius: 2px;
+}
+
+.bar-track .target-line {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: #a15a14;
+    transform: translateX(-1px);
+}
+
+.rank-target {
+    font-size: 11px;
+    color: #79501c;
+    text-align: right;
+    min-height: 2px;
+}
+
+.rank-meta {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.negative {
+    color: var(--warning)!important;
+}
+
+/* 予算の比較項目。 */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    margin: 0;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.plan-grid div {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+}
+
+.plan-grid dd {
+    font-size: 19px;
+}
+
+.callout {
+    border-left: 3px solid #6a8d9a;
+    padding: 9px 12px;
+    background: #e3ebef;
+    margin-top: 12px;
+}
+
+/* 表：見出し固定、スクロール、数値の右揃え、負の値の表示。 */
+.table-wrap {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.scroll-table {
+    overflow: auto;
+    max-height: 520px;
+    width: 100%;
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    font-size: 13px;
+}
+
+th {
+    background: #244b5a;
+    color: white;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+th .sort {
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    padding: 12px;
+    min-width: max-content;
+    white-space: nowrap;
+}
+
+th .sort span {
+    color: #bedadd;
+}
+
+th[aria-sort] {
+    background: #102e3a;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e8eb;
+    max-width: 310px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+tr:nth-child(even) td {
+    background: #f4f7f8;
+}
+
+td.numeric {
+    text-align: right;
+    white-space: nowrap;
+}
+
+tr:hover td {
+    background: #e7f2ef;
+}
+
+.table-count,.empty {
+    margin: 8px 12px;
+    font-size: 12px;
+}
+
+/* 店舗フィルターと表内検索。 */
+.filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+select,input {
+    border: 1px solid #99b0b9;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    border-radius: 5px;
+    padding: 8px;
+    max-width: 260px;
+    min-width: 0;
+}
+
+.search-label {
+    margin: 10px 10px 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+input.search {
+    margin: 10px 12px 10px 0;
+    width: min(240px,65%);
+}
+
+/* 内訳の開閉、フッター。 */
+details {
+    margin: 0 0 10px;
+}
+
+summary {
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    background: #fff;
+}
+
+details[open] summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+details .table-wrap {
+    margin-top: -1px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+footer {
+    border-top: 1px solid var(--line);
+    padding: 16px 0;
+}
+
+footer p {
+    margin: 4px 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* レスポンシブ：狭い画面ではグラフやカードを縦に並べる。 */
+@media(max-width:950px) {
+
+    /* グラフと店舗比較。棒は同じ尺度、目標は縦線で表現する。 */
+    .figures {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics,.plan-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .rank-list {
+        max-height: 320px;
+    }
+
+}
+
+@media(max-width:620px) {
+
+    /* メインレポートと見出し。 */
+    main {
+        padding: 20px 12px;
+    }
+
+    .top {
+        padding: 14px;
+        align-items: start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .report-intro {
+        flex-wrap: wrap;
+        gap: 2px;
+    }
+
+    /* 全体KPIカードと概要の数値。 */
+    .metrics {
+        gap: 8px;
+    }
+
+    .metric {
+        padding: 12px 10px;
+    }
+
+    .metric-title {
+        font-size: 12px;
+    }
+
+    .metric strong {
+        font-size: 20px;
+    }
+
+    .mini-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .mini-stats div {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 12px;
+    }
+
+    .panel {
+        padding: 13px;
+    }
+
+    .plan-grid div {
+        padding: 10px 12px;
+    }
+
+    .plan-grid dd {
+        font-size: 16px;
+    }
+
+    nav {
+        gap: 5px 16px;
+    }
+
+    /* 予算の比較項目。 */
+    .section-heading {
+        align-items: center;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+
+    .chart-scroll svg {
+        min-width: 510px;
+    }
+
+}
+
+@media(max-width:350px) {
+
+    /* 全体KPIカードと概要の数値。 */
+    .metrics {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* 動きの抑制を設定した利用者への配慮。 */
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+}
+
+/* 印刷用：操作部品を隠し、スクロール内の明細をすべて読めるようにする。 */
+@media print {
+    body {
+        background: white;
+    }
+
+    /* ヘッダー：タイトル、成果物の保存、印刷。 */
+    header {
+        color: var(--ink);
+        background: white;
+    }
+
+    .wordmark p,.wordmark small {
+        color: var(--muted);
+    }
+
+    /* メインレポートと見出し。 */
+    main {
+        padding: 5px;
+    }
+
+    .header-actions,nav,.search,.search-label,.filter,.skip {
+        display: none;
+    }
+
+    /* 全体KPIカードと概要の数値。 */
+    .metrics {
+        grid-template-columns: repeat(4,1fr);
+    }
+
+    /* グラフと店舗比較。棒は同じ尺度、目標は縦線で表現する。 */
+    .figures {
+        grid-template-columns: 1fr;
+    }
+
+    .panel,.metric,.plan-grid {
+        break-inside: avoid;
+    }
+
+    .chart-scroll,.scroll-table,.rank-list {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .chart-scroll svg {
+        min-width: 0;
+    }
+
+    th {
+        position: static;
+        color: var(--ink);
+        background: #eee;
+    }
+
+    th .sort {
+        color: var(--ink);
+        white-space: normal;
+    }
+
+    .scroll-table table {
+        font-size: 8px;
+    }
+
+    td,th .sort {
+        padding: 4px;
+        white-space: normal;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    section {
+        margin-bottom: 16px;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+}

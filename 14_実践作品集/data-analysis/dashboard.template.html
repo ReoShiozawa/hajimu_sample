@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 生成物には外部通信を許さず、同梱スクリプトとスタイルだけを利用する。 -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    <title>文化祭の採算帳 Pro｜集計報告</title>
+    <style>$css</style>
+</head>
+
+<body>
+    <a class="skip" href="#main">本文へ</a>
+    <header>
+        <div class="top">
+            <div class="wordmark">
+                <span class="mark" aria-hidden="true">帳</span>
+                <div>文化祭の採算帳 <small>Pro</small><p>売上・採算レポート</p></div>
+            </div>
+            <div class="header-actions">
+                <a class="button" href="report.xlsx" download>Excelを保存</a>
+                <a class="button subtle" href="trends.svg" download>グラフを保存</a>
+                <button class="button subtle" type="button" id="print">印刷</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="report-intro">
+            <div>
+                <p class="eyebrow">集計期間</p>
+                <h1>$period</h1>
+                <p class="status">$budget_status ／ 生成時点のスナップショット</p>
+            </div>
+            <span class="badge">オフライン帳票</span>
+        </div>
+        <nav aria-label="レポート内の移動">
+            <a href="#overview">概況</a>
+            <a href="#budget">予算・採算</a>
+            <a href="#stores-area">店舗比較</a>
+            <a href="#products-area">商品・日別</a>
+            <a href="#details">販売明細</a>
+        </nav>
+
+        <!-- 全体の指標は店舗選択によらず、はじむで確定した集計値を示す。 -->
+        <section id="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title">全体の採算</h2>
+            <div class="metrics">$cards</div>
+            <dl class="mini-stats">$stats</dl>
+            <div class="figures">
+                <article class="panel chart-panel">
+                    <h3>営業日ごとの推移</h3>
+                    <p>売上・原価・粗利を比較（記録がある日だけを表示）</p>
+                    <div class="chart-scroll" tabindex="0" role="region"
+                         aria-label="推移グラフ：必要に応じて横にスクロール">$trends_svg</div>
+                </article>
+                <article class="panel rank-panel">
+                    <h3>店舗ごとの売上と利益</h3>
+                    <p>棒は売上、縦線は売上目標。店舗は粗利の降順です。</p>
+                    <div class="rank-list">$store_chart</div>
+                </article>
+            </div>
+        </section>
+
+        <section id="budget">
+            <div class="section-heading">
+                <h2>予算と見通し</h2>
+                <span class="badge">$budget_badge</span>
+            </div>
+            <dl class="plan-grid">$plans</dl>
+            <p class="callout">$budget_info 税、期末在庫等は含まない簡易管理用です。</p>
+        </section>
+
+        <section id="stores-area">
+            <h2>店舗別</h2>
+            <p>見出しを押して金額や販売数を並べ替えられます。</p>
+            $stores_table
+        </section>
+
+        <section id="products-area">
+            <h2>商品別・営業日別</h2>
+            <details open>
+                <summary>商品別（全店舗合計）</summary>
+                $products_table
+            </details>
+            <details open>
+                <summary>日別（全店舗合計）</summary>
+                $days_table
+            </details>
+        </section>
+
+        <!-- 店舗を選ぶと以下の3表だけが絞り込まれる。非表示の行もファイルには残る。 -->
+        <section id="details">
+            <div class="section-heading">
+                <h2>店舗の内訳</h2>
+                <div class="filter">
+                    <label for="store-filter">対象店舗</label>
+                    <select id="store-filter">
+                        <option value="" selected>すべての店舗</option>
+                        $store_options
+                    </select>
+                </div>
+            </div>
+            <p>店舗を選ぶと次の3表だけが絞り込まれます。上部の全体指標・予算値は変わりません。</p>
+            <details open>
+                <summary>店舗 × 商品</summary>
+                $store_products_table
+            </details>
+            <details>
+                <summary>店舗 × 日付</summary>
+                $store_days_table
+            </details>
+            <details>
+                <summary>販売明細（入力順）</summary>
+                $sales_details_table
+            </details>
+            <noscript>
+                <p>JavaScriptが無効のため、絞り込み・並べ替えは利用できません。すべての記録は表に掲載しています。</p>
+            </noscript>
+        </section>
+
+        <footer>
+            <p>データ処理・損益計算・XLSXおよびグラフの生成：はじむ（dataframe / plot / jp_cel）</p>
+            <p>Excelの値は生成時点の集計です。訂正は元CSVを更新し、再集計してください。</p>
+        </footer>
+    </main>
+    <script>$script</script>
+</body>
+</html>

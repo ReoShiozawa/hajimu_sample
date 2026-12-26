@@ -1,0 +1,29 @@
+# ローカル依存・キャッシュ・生成物
+__pycache__/
+*.py[cod]
+.plugins/
+.registry/
+registry/
+*.hjp
+*.app/
+.build/
+.working/
+.venv/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.xlsx
+**/examples/output/
+**/examples/result/
+# 任意名の出力ディレクトリに含まれる、レポートの既知のファイル名
+report.html
+trends.svg
+chart.svg
+metrics.json
+groups.csv
+measurements.csv
+model_comparison.csv
+predictions.csv
+resolution.csv

@@ -1,0 +1,261 @@
+/* 自立HTMLの見た目。外部フォント、外部CSS、JavaScriptは使用しない。 */
+:root {
+    color-scheme: light;
+    font-family: -apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic',system-ui,sans-serif;
+    color: #172d3b;
+    background: #f5f7f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    line-height: 1.75;
+}
+
+main {
+    max-width: 1040px;
+    margin: auto;
+    padding: 28px;
+}
+
+header,section {
+    background: white;
+    border: 1px solid #dbe2e5;
+    margin: 0 0 18px;
+    padding: 26px 30px;
+    border-radius: 8px;
+}
+
+h1 {
+    font-size: clamp(25px,4vw,37px);
+    line-height: 1.32;
+    margin: .25em 0 .4em;
+    font-weight: 700;
+    letter-spacing: -.035em;
+}
+
+h2 {
+    font-size: 23px;
+    margin: 0 0 14px;
+    line-height: 1.4;
+}
+
+h3 {
+    font-size: 16px;
+    margin: 1.2em 0 .4em;
+}
+
+p {
+    margin: .5em 0;
+}
+
+a {
+    color: #145b82;
+    text-underline-offset: 3px;
+}
+
+small,.muted {
+    color: #556773;
+    font-size: .87em;
+}
+
+.label {
+    font-size: .85em;
+    font-weight: bold;
+    letter-spacing: .04em;
+    color: #4d6575;
+}
+
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 14px;
+}
+
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(185px,1fr));
+    gap: 12px;
+    margin: 19px 0;
+}
+
+.metric {
+    border-left: 3px solid #24678e;
+    padding: 6px 13px;
+    background: #f6f8fb;
+}
+
+.metric b {
+    display: block;
+    font-size: 1.55rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+}
+
+.note {
+    border-left: 3px solid #bc632d;
+    background: #fff6ec;
+    padding: 12px 16px;
+    margin: 15px 0;
+}
+
+.scroll {
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: .93em;
+}
+
+th,td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e1e6e9;
+}
+
+th {
+    font-weight: 650;
+    background: #eff3f5;
+    text-align: right;
+    color: #243e4b;
+}
+
+td:first-child,th:first-child {
+    text-align: left;
+}
+
+.flag {
+    color: #93334b;
+    font-weight: bold;
+}
+
+.report-figure {
+    margin: 0;
+}
+
+.plot-scroll {
+    overflow: auto;
+    max-width: 100%;
+}
+
+.report-figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 920px;
+    margin: auto;
+}
+
+.plot-hint {
+    display: none;
+}
+
+figcaption {
+    font-size: .88em;
+    color: #536675;
+}
+
+details {
+    margin: 12px 0;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: #145b82;
+}
+
+code {
+    font-family: ui-monospace,monospace;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.provenance {
+    font-size: .85em;
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 7px 14px;
+}
+
+
+/* 狭い画面・印刷時の配置と読みやすさ */
+@media(max-width:620px) {
+    main {
+        padding: 12px;
+    }
+    header,section {
+        padding: 18px 14px;
+    }
+    .provenance {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+    .report-figure svg {
+        min-width: 760px;
+    }
+    .plot-hint {
+        display: block;
+    }
+}
+
+
+/* 狭い画面・印刷時の配置と読みやすさ */
+@media print {
+    body {
+        background: white;
+        font-size: 10.5pt;
+    }
+    main {
+        padding: 0;
+        max-width: none;
+    }
+    header,section {
+        border: 0;
+        padding: 10px 0;
+        border-radius: 0;
+        margin: 0;
+    }
+    .nav {
+        display: none;
+    }
+    .scroll {
+        overflow: visible;
+    }
+    table {
+        font-size: 9pt;
+        white-space: normal;
+    }
+    tr {
+        break-inside: avoid;
+    }
+    .report-figure {
+        break-inside: avoid;
+    }
+    .report-figure svg {
+        min-width: 0;
+    }
+    .plot-scroll {
+        overflow: visible;
+    }
+    .plot-hint {
+        display: none;
+    }
+    .metric {
+        border-left: 1px solid black;
+    }
+    .numbers {
+        gap: 4px;
+    }
+    h2,h3 {
+        break-after: avoid;
+    }
+}

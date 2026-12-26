@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>振り子実験室・分析レポート</title>
+  <!-- CSSとSVGは生成時に埋め込む。外部通信なしで表示するため。 -->
+  <style>$css</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="label">振り子実験室　/　$data_label</div>
+    <h1>長さと周期の物理モデル比較</h1>
+    <p>異なる長さを訓練と評価に分け、反復測定から得た周期の二乗を使って、小振幅の単振り子モデルを検証した。</p>
+    <div class="numbers">
+      <div class="metric">
+        <small>訓練 / 評価</small><b>$n_train / $n_test 試行</b>
+        <small>$train_groups / $test_groups 長さ群</small>
+      </div>
+      <div class="metric">
+        <small>推定重力加速度（切片自由）</small><b>$gravity m/s²</b>
+        <small>95% 区間: $gravity_ci</small>
+      </div>
+      <div class="metric">
+        <small>未使用長さのMAE（切片自由）</small><b>$mae s</b>
+        <small>平均基準: $baseline_mae s</small>
+      </div>
+      <div class="metric">
+        <small>要確認測定（除外なし）</small><b>$review_count 件</b>
+        <small>訓練 $train_review / 評価 $test_review</small>
+      </div>
+    </div>
+    <div class="nav">
+      <a href="#figure">図</a>
+      <a href="#comparison">モデル比較</a>
+      <a href="#uncertainty">不確かさ</a>
+      <a href="#observations">測定の確認</a>
+      <a href="#method">解析手順と再現性</a>
+    </div>
+  </header>
+
+  <section id="figure">
+    <h2>1. 解析図</h2>
+    <figure class="report-figure">
+      <p class="plot-hint muted">横にスクロールして図を確認できます。<a href="chart.svg">原寸の図を開く</a></p>
+      <div class="plot-scroll" tabindex="0" role="region" aria-label="解析図（横スクロール対応）">$svg</div>
+      <figcaption>
+        点は反復測定の個別試行。曲線は訓練から得たモデル。表示する長さの範囲は観測範囲内に限定している。
+        SVGは <code>chart.svg</code> としても保存済み。
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="comparison">
+    <h2>2. モデルを比較する</h2>
+    <p>小振幅の単振り子では T ≈ 2π√(L/g)、したがって T² ≈ (4π²/g)L。
+      切片自由モデルは T² = aL + b、原点拘束モデルは T² = aL として、
+      いずれも長さ群で等重みの最小二乗法を用いた。</p>
+    $comparison
+    <p class="note">この評価データで試行平均MAEが最小なのは「$best_name」。
+      これは同じ評価集合で見比べた記述で、別の標本で最良になることの証明ではない。
+      最終モデルを選ぶ場合は、未使用の別の長さ群で再確認する。</p>
+    <p class="muted">MAEは絶対残差の平均、RMSEは二乗残差の平均の平方根。
+      群MAE/RMSEは長さごとに等重みで集約。標準重力は固定値 g=9.80665 m/s²（当地の真の重力加速度ではない）。
+      平均基準は訓練群の平均周期のみを用いる。</p>
+  </section>
+
+  <section id="uncertainty">
+    <h2>3. 反復測定と推定の不確かさ</h2>
+    <p>群内標準偏差（SD）は同じ長さの試行間のばらつき。標準誤差（SE = SD / √n）は平均周期の精度をみる目安。
+      1試行のみの群はSD・SEを算出できず「–」とした。</p>
+    $group_statistics
+    <h3>重力加速度と切片の95%区間</h3>
+    $bootstrap_statistics
+    <p>訓練の長さ群を同数復元抽出するクラスタ・ブートストラップ（固定seed、$draws回）。
+      再標本化による推定値の2.5・97.5パーセンタイルを示す。
+      非物理的な係数や単一長さの自由回帰は無効。成功率90%未満では区間を表示しない。</p>
+    <p class="note">この区間は観測された長さ群の変化に対する近似区間で、装置校正・系統誤差・振幅・空気抵抗・
+      各試行の相関は含まない。特に訓練長さ群が少ない場合は過度に信頼しないこと。
+      固定した長さでの計測では感度分析に近く、厳密な95%被覆率を保証するものではない。予測区間でもない。</p>
+    $instrument
+  </section>
+
+  <section id="observations">
+    <h2>4. 測定値を確認する</h2>
+    <p>訓練試行の切片自由モデル残差の中央値 $center s から ±$threshold s を超える
+      測定を確認候補とした。MAD（絶対偏差中央値）は $mad s。
+      基準は学習のみで決定し、候補を含む全試行を保持した。</p>
+    $flagged_table
+    <details>
+      <summary>全 $n_observations 試行の実測値・各モデル予測を表示</summary>
+      $all_observations
+    </details>
+    <p class="muted">同じ記録を <code>measurements.csv</code> に数値精度を丸めず保存した。
+      確認候補は元の測定票や単位・振幅を確認し、理由のない削除や、評価値改善を目的とした除外をしない。</p>
+  </section>
+
+  <section id="method">
+    <h2>5. 解析手順と再現性</h2>
+    <ol>
+      <li>支点からおもりの重心までの長さ（m）と測定の往復回数・総秒数を記録し、1往復の周期を計算する。</li>
+      <li>長さ単位で訓練・評価を事前に分割。同じ長さの試行を混ぜない。評価用の長さは訓練範囲内に限定する。</li>
+      <li>はじむが実験JSONを読み、周期を算出、Python連携によって <code>lab_model.py</code> の校正と評価を順番に実行する。校正では評価値を渡さない。</li>
+      <li>長さ群の平均T²に最小二乗式を合わせ、校正に使わなかった長さで誤差を計算。全測定をCSVに残す。</li>
+    </ol>
+    <div class="provenance">$provenance</div>
+    <p class="muted">データの出所は入力区分とハッシュで記録する。合成例で示した性能は現実の装置の精度を証明しない。
+      入力名や個人情報、外部通信はレポートに含まれない。</p>
+    <p>
+      <a href="chart.svg" download>SVG</a>　
+      <a href="predictions.csv" download>評価予測 CSV</a>　
+      <a href="measurements.csv" download>全測定 CSV</a>　
+      <a href="groups.csv" download>長さ群 CSV</a>　
+      <a href="model_comparison.csv" download>モデル比較 CSV</a>　
+      <a href="metrics.json" download>機械可読 JSON</a>
+    </p>
+  </section>
+</main>
+</body>
+</html>

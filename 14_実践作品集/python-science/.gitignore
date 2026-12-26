@@ -1,0 +1,19 @@
+# 取得済みネイティブバイナリ・実行時の一時領域は配布しない。
+.runtime/
+.pendulum-*/
+__pycache__/
+*.py[cod]
+# 利用者の結果・測定データを誤ってコミットしないため、原則として出力先は
+# プロジェクト外を推奨。READMEの練習例で作る標準フォルダーは無視する。
+/result/
+/my-result/
+/my-result-old/
+/my-measurements.csv
+/my-report/
+/my-uncertainty/
+/reproduced/
+/regenerated.csv
+/repeat-a/
+/repeat-b/
+/repeat-c/
+/resolution-demo/
