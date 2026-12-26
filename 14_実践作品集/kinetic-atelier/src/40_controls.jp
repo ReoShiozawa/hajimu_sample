@@ -1,0 +1,684 @@
+// ── 入力とカメラ ────────────────────────────
+// SDLのキー番号は名前から一度だけ取得する。画面上の1ピクセルを物理ワールドの
+// 1メートルに決め打ちすると、拡大やリサイズのたびに選択位置がずれてしまう。
+// そこで描画と同じカメラから、ポインタの方向へ一本の「光線」を飛ばす。
+変数 ctrlCodes = {}
+変数 ctrlNames = ["1","2","3","4","R","T","SPACE","Y","G","V","L","H","ESC","B","N","C","TAB","F","I","X","W","A","S","D","Q","E","UP","DOWN","LEFT","RIGHT","SHIFT"]
+変数 ctrlMouse = {"left": 偽, "right": 偽, "gesture": "", "moved": 偽, "startX": 0, "startY": 0, "lastX": 0, "lastY": 0, "width": 0, "height": 0, "dragId": -1, "dragY": 0, "offX": 0, "offZ": 0}
+変数 ctrlPalette = [[0.96,0.42,0.16],[0.12,0.80,0.78],[0.95,0.73,0.24],[0.32,0.55,0.96],[0.88,0.39,0.53]]
+変数 ctrlColorIndex = 0
+定数 CTRL_RAD = 0.017453292519943295
+
+関数 ctrl_limit(value, lo, hi):
+    もし value < lo なら
+        戻す lo
+    終わり
+    もし value > hi なら
+        戻す hi
+    終わり
+    戻す value
+終わり
+
+// 視野は縦方向の角度。ここはレンダラーと共用。
+関数 controls_fov():
+    戻す 44
+終わり
+関数 controls_eye():
+    変数 yaw = state["camYaw"] * CTRL_RAD
+    変数 pitch = state["camPitch"] * CTRL_RAD
+    変数 radius = state["camDist"]
+    変数 arm = radius * cos(pitch)
+    戻す [state["camX"] + arm*sin(yaw), state["camY"] + radius*sin(pitch), state["camZ"] + arm*cos(yaw)]
+終わり
+関数 controls_ray(px, py, width, height):
+    変数 eye = controls_eye()
+    変数 yaw = state["camYaw"] * CTRL_RAD
+    変数 pitch = state["camPitch"] * CTRL_RAD
+    変数 spread = tan(controls_fov()*CTRL_RAD*0.5)
+    変数 w = ctrl_limit(width,1,100000)
+    変数 h = ctrl_limit(height,1,100000)
+    // 画面中央を原点にし、右・上・前の三方向を足して正規化する。
+    変数 u = (2*px / w - 1)*spread*w / h
+    変数 v = (1 - 2*py / h)*spread
+    変数 dx = cos(yaw)*u - sin(yaw)*sin(pitch)*v - sin(yaw)*cos(pitch)
+    変数 dy = cos(pitch)*v - sin(pitch)
+    変数 dz = -sin(yaw)*u - cos(yaw)*sin(pitch)*v - cos(yaw)*cos(pitch)
+    変数 norm = sqrt(dx*dx + dy*dy + dz*dz)
+    戻す [eye[0],eye[1],eye[2],dx/norm,dy/norm,dz/norm]
+終わり
+// 物理エンジンの広域判定は通常、時間を進めたとき更新される。追加直後や停止中の
+// 編集も正しく選択できるよう、物理エンジンから得た現在の剛体形状で交点を検査する。
+// 選択するだけで物理を進めたり、広域判定の更新を強制したりはしない。
+関数 ctrl_dot(a,b):
+    戻す a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+終わり
+関数 ctrl_sphere_distance(offset,dir,radius):
+    変数 b = ctrl_dot(offset,dir)
+    変数 disc = b*b - ctrl_dot(offset,offset) + radius*radius
+    もし disc<0 なら
+        戻す 141
+    終わり
+    変数 nearT = -b-sqrt(disc)
+    もし nearT>=0 なら
+        戻す nearT
+    終わり
+    変数 farT = -b+sqrt(disc)
+    もし farT>=0 なら
+        戻す farT
+    終わり
+    戻す 141
+終わり
+関数 ctrl_shape_distance(ray,o):
+    変数 id = o["body"]
+    変数 pos = P["位置取得"](id)
+    変数 off = [ray[0]-pos[0],ray[1]-pos[1],ray[2]-pos[2]]
+    変数 dir = [ray[3],ray[4],ray[5]]
+    変数 radius = o["sx"]*0.5
+    もし o["kind"]=="ball" なら
+        戻す ctrl_sphere_distance(off,dir,radius)
+    終わり
+    // 物体のローカル軸へ投影。Euler角を独自に解釈せずエンジンの軸を使う。
+    変数 ux = P["右方向取得"](id)
+    変数 uy = P["上方向取得"](id)
+    変数 minusZ = P["前方向取得"](id)
+    変数 origin = [ctrl_dot(off,ux),ctrl_dot(off,uy),-ctrl_dot(off,minusZ)]
+    変数 localDir = [ctrl_dot(dir,ux),ctrl_dot(dir,uy),-ctrl_dot(dir,minusZ)]
+    もし o["kind"]=="capsule" なら
+        // 円筒の側面と2個の端球のうち、最も手前の交点。
+        変数 halfRod = (o["sy"]-o["sx"])*0.5
+        変数 a = localDir[0]*localDir[0]+localDir[2]*localDir[2]
+        変数 b = origin[0]*localDir[0]+origin[2]*localDir[2]
+        変数 c = origin[0]*origin[0]+origin[2]*origin[2]-radius*radius
+        変数 best = min(ctrl_sphere_distance([origin[0],origin[1]-halfRod,origin[2]],localDir,radius),ctrl_sphere_distance([origin[0],origin[1]+halfRod,origin[2]],localDir,radius))
+        もし a>0.0000001 かつ b*b-a*c>=0 なら
+            変数 root = sqrt(b*b-a*c)
+            各 t を [(-b-root)/a,(-b+root)/a] の中:
+                もし t>=0 かつ t<best かつ abs(origin[1]+localDir[1]*t)<=halfRod なら
+                    best=t
+                終わり
+            終わり
+        終わり
+        戻す best
+    終わり
+    // 箱の各軸で光線が内側にある時間の共通部分を求める（スラブ法）。
+    変数 half = [o["sx"]*0.5,o["sy"]*0.5,o["sz"]*0.5]
+    変数 enterT = -141
+    変数 leaveT = 141
+    各 i を [0,1,2] の中:
+        もし abs(localDir[i])<0.0000001 なら
+            もし abs(origin[i])>half[i] なら
+                戻す 141
+            終わり
+        それ以外
+            変数 t0 = (-half[i]-origin[i])/localDir[i]
+            変数 t1 = (half[i]-origin[i])/localDir[i]
+            enterT=max(enterT,min(t0,t1))
+            leaveT=min(leaveT,max(t0,t1))
+            もし enterT>leaveT または leaveT<0 なら
+                戻す 141
+            終わり
+        終わり
+    終わり
+    もし enterT>=0 なら
+        戻す enterT
+    終わり
+    戻す leaveT
+終わり
+関数 ctrl_cast(ray):
+    // 広域判定や登録版のカプセル端球判定に左右されない選択。
+    // WORLD_LIMIT=128なので、クリック・生成の瞬間だけ全形状を計算しても軽い。
+    変数 nearest = 140
+    変数 id = -1
+    各 o を objects の中:
+        変数 t = ctrl_shape_distance(ray,o)
+        もし t>=0 かつ t<nearest なら
+            nearest=t
+            id=o["body"]
+        終わり
+    終わり
+    戻す [id>=0,id,nearest,0,0,0]
+終わり
+関数 ctrl_at(ray, t):
+    戻す [ray[0]+t*ray[3],ray[1]+t*ray[4],ray[2]+t*ray[5]]
+終わり
+関数 ctrl_plane(ray, y):
+    // ほぼ水平の光線は非常に遠い交点になるので利用しない。
+    もし abs(ray[4]) < 0.0001 なら
+        戻す 無
+    終わり
+    変数 t = (y-ray[1]) / ray[4]
+    もし t < 0 または t > 120 なら
+        戻す 無
+    終わり
+    戻す ctrl_at(ray,t)
+終わり
+関数 ctrl_note(message):
+    state["notice"] = message
+    戻す 無
+終わり
+関数 controls_help():
+    表示("1–4 実験を選ぶ  |  T 始動  •  Space 停止/再生  •  Y 一歩  •  R リセット")
+    表示("左クリック 選択  •  左ドラッグ / 矢印 周回  •  右ドラッグ / WASD 平行移動  •  ホイール / Q・E ズーム")
+    表示("B 球 / N 箱 / C カプセルを置く  •  Shift+左ドラッグ 移動  •  Tab 順に選ぶ  •  F 注視  •  I 弾ませる  •  X 削除")
+    表示("G 重力を切替  •  V 時間倍率  •  L 描画効果  •  H 操作案内  •  Esc 終了")
+    戻す 無
+終わり
+
+関数 ctrl_end_drag():
+    変数 id = ctrlMouse["dragId"]
+    もし id >= 0 なら
+        変数 o = world_find(id)
+        もし o != 無 なら
+            もし o["fixed"] == 偽 なら
+                // 離した瞬間の速度をゼロにし、次の物理更新から再び自由落下。
+                P["剛体タイプ設定"](id,0)
+                P["速度設定"](id,0,0,0)
+                P["角速度設定"](id,0,0,0)
+                P["スリープ設定"](id,偽)
+            終わり
+        終わり
+    終わり
+    ctrlMouse["dragId"] = -1
+    戻す 無
+終わり
+関数 ctrl_cancel_gesture():
+    ctrl_end_drag()
+    // シーン切替/削除/注視などのあと、押しっぱなしのボタンを新規クリックにしない。
+    もし ctrlMouse["left"] または ctrlMouse["right"] なら
+        ctrlMouse["gesture"]="blocked"
+    それ以外:
+        ctrlMouse["gesture"]=""
+    終わり
+    戻す 無
+終わり
+
+// 台の大きさは実際の固定剛体から取得する。時計・単位・寸法を重複させない。
+// 床のない単体試験でも、実験台と同じ標準サイズを返す。
+関数 ctrl_table():
+    各 o を objects の中:
+        もし o["fixed"] かつ o["label"]=="実験台" なら
+            変数 p = P["位置取得"](o["body"])
+            戻す [p[0],p[1]+o["sy"]/2,p[2],o["sx"]/2,o["sz"]/2]
+        終わり
+    終わり
+    戻す [0,0,0,8,5]
+終わり
+
+// 形状全体を台の上に保つため、回転した物体の外接直方体の半幅を求める。
+関数 ctrl_extents(o):
+    変数 radius=o["sx"]/2
+    もし o["kind"]=="ball" なら
+        戻す [radius,radius,radius]
+    終わり
+    変数 id=o["body"]
+    変数 uy=P["上方向取得"](id)
+    もし o["kind"]=="capsule" なら
+        変数 stick=(o["sy"]-o["sx"])/2
+        戻す [radius+abs(uy[0])*stick,radius+abs(uy[1])*stick,radius+abs(uy[2])*stick]
+    終わり
+    変数 ux=P["右方向取得"](id)
+    変数 uz=P["前方向取得"](id)
+    変数 half=[o["sx"]/2,o["sy"]/2,o["sz"]/2]
+    戻す [abs(ux[0])*half[0]+abs(uy[0])*half[1]+abs(uz[0])*half[2],abs(ux[1])*half[0]+abs(uy[1])*half[1]+abs(uz[1])*half[2],abs(ux[2])*half[0]+abs(uy[2])*half[1]+abs(uz[2])*half[2]]
+終わり
+関数 ctrl_on_table(x,z,ext,table):
+    変数 rx=max(0,table[3]-ext[0]-0.04)
+    変数 rz=max(0,table[4]-ext[2]-0.04)
+    戻す [ctrl_limit(x,table[0]-rx,table[0]+rx),ctrl_limit(z,table[2]-rz,table[2]+rz)]
+終わり
+関数 ctrl_pick(ray):
+    変数 hit = ctrl_cast(ray)
+    変数 id = -1
+    もし hit != 無 なら
+        もし hit[0] なら
+            変数 o = world_find(hit[1])
+            もし o != 無 なら
+                もし o["fixed"] == 偽 なら
+                    id = hit[1]
+                    ctrl_note(o["label"])
+                終わり
+            終わり
+        終わり
+    終わり
+    state["selected"] = id
+    戻す id
+終わり
+関数 ctrl_begin_drag(ray):
+    ctrl_end_drag()
+    変数 id = ctrl_pick(ray)
+    もし id < 0 なら
+        戻す 偽
+    終わり
+    変数 pos = P["位置取得"](id)
+    変数 contact = ctrl_plane(ray,pos[1])
+    もし contact == 無 なら
+        戻す 偽
+    終わり
+    // 中心にスナップせず、つまんだ位置を保つための差分を記録する。
+    ctrlMouse["dragId"] = id
+    ctrlMouse["dragY"] = pos[1]
+    ctrlMouse["offX"] = pos[0]-contact[0]
+    ctrlMouse["offZ"] = pos[2]-contact[2]
+    P["速度設定"](id,0,0,0)
+    P["角速度設定"](id,0,0,0)
+    P["剛体タイプ設定"](id,1)
+    戻す 真
+終わり
+関数 ctrl_drag_to(ray):
+    変数 id = ctrlMouse["dragId"]
+    もし id < 0 なら
+        戻す 偽
+    終わり
+    変数 contact = ctrl_plane(ray,ctrlMouse["dragY"])
+    もし contact == 無 なら
+        戻す 偽
+    終わり
+    変数 obj=world_find(id)
+    もし obj==無 なら
+        ctrlMouse["dragId"]=-1
+        戻す 偽
+    終わり
+    変数 ext=ctrl_extents(obj)
+    変数 xy=ctrl_on_table(contact[0]+ctrlMouse["offX"],contact[2]+ctrlMouse["offZ"],ext,ctrl_table())
+    P["位置設定"](id,xy[0],ctrlMouse["dragY"],xy[1])
+    戻す 真
+終わり
+関数 ctrl_cycle_selection():
+    // 床・ガイドは除外。複数の物体が重なって見えてもキーボードだけで選べる。
+    変数 firstId = -1
+    変数 nextWanted = 偽
+    各 o を objects の中:
+        もし o["fixed"] == 偽 なら
+            もし firstId < 0 なら
+                firstId = o["body"]
+            終わり
+            もし nextWanted なら
+                state["selected"] = o["body"]
+                ctrl_note(o["label"])
+                戻す o["body"]
+            終わり
+            もし o["body"] == state["selected"] なら
+                nextWanted = 真
+            終わり
+        終わり
+    終わり
+    state["selected"] = firstId
+    もし firstId >= 0 なら
+        ctrl_note(world_find(firstId)["label"])
+    終わり
+    戻す firstId
+終わり
+// 新しい物体が既存の板や玉に埋まらない高さを決める。各候補の外接箱で
+// 保守的に衝突を避ける。上げる方向だけに動くため、物体数+1回以内で終わる。
+関数 ctrl_clear_height(x,y,z,ext):
+    変数 boxes=[]
+    各 o を objects の中:
+        変数 p=P["位置取得"](o["body"])
+        変数 other=ctrl_extents(o)
+        もし abs(x-p[0])<ext[0]+other[0]+0.04 かつ abs(z-p[2])<ext[2]+other[2]+0.04 なら
+            追加(boxes,[p[1]-other[1],p[1]+other[1]])
+        終わり
+    終わり
+    繰り返す level から 0 を len(boxes):
+        変数 old=y
+        各 span を boxes の中:
+            もし y+ext[1]+0.04>span[0] かつ y-ext[1]<span[1]+0.04 なら
+                y=span[1]+ext[1]+0.05
+            終わり
+        終わり
+        もし y==old なら
+            戻す y
+        終わり
+    終わり
+    戻す y
+終わり
+関数 ctrl_spawn(kind, ray):
+    もし len(objects)>=WORLD_LIMIT なら
+        ctrl_note("これ以上は追加できません")
+        戻す -1
+    終わり
+    変数 table=ctrl_table()
+    変数 hit = ctrl_cast(ray)
+    変数 point = ctrl_plane(ray,table[1])
+    もし hit != 無 なら
+        もし hit[0] なら
+            point = ctrl_at(ray,hit[2])
+        終わり
+    終わり
+    もし point == 無 なら
+        point = [state["camX"],table[1],state["camZ"]]
+    終わり
+    変数 ext=[0.48,0.48,0.48]
+    もし kind=="box" なら
+        // 0.95 mの箱は水平に14°回す。対角線の半分なら回転に依存しない余裕。
+        ext=[0.68,0.475,0.68]
+    それ以外もし kind=="capsule" なら
+        ext=[0.32,0.745,0.32]
+    終わり
+    変数 xy=ctrl_on_table(point[0],point[2],ext,table)
+    変数 x=xy[0]
+    変数 z=xy[1]
+    変数 y=ctrl_clear_height(x,max(table[1]+1.6,point[1]+1.6),z,ext)
+    もし y>16 なら
+        ctrl_note("空きがありません。別の場所に置いてください")
+        戻す -1
+    終わり
+    変数 color = ctrlPalette[ctrlColorIndex]
+    変数 id = -1
+    もし kind == "ball" なら
+        id = world_ball(x,y,z,0.48,偽,1.1,color,"追加した球")
+        state["mode"] = 0
+    それ以外もし kind == "box" なら
+        id = world_box(x,y,z,0.95,0.95,0.95,0,14,0,偽,1.3,color,"追加した箱")
+        state["mode"] = 1
+    それ以外
+        id = world_capsule(x,y,z,0.32,0.85,偽,0.85,color,"追加したカプセル")
+        state["mode"] = 2
+    終わり
+    もし id >= 0 なら
+        ctrlColorIndex = (ctrlColorIndex+1) % len(ctrlPalette)
+        state["selected"] = id
+        ctrl_note(world_find(id)["label"])
+    それ以外
+        ctrl_note("これ以上は追加できません")
+    終わり
+    戻す id
+終わり
+関数 ctrl_orbit(dx,dy):
+    変数 yaw = state["camYaw"] + dx
+    state["camYaw"] = yaw - 360*floor(yaw/360)
+    state["camPitch"] = ctrl_limit(state["camPitch"]+dy,6,84)
+    戻す 無
+終わり
+関数 ctrl_pan(right, forward):
+    変数 yaw = state["camYaw"] * CTRL_RAD
+    state["camX"] = ctrl_limit(state["camX"] + cos(yaw)*right - sin(yaw)*forward,-20,20)
+    state["camZ"] = ctrl_limit(state["camZ"] - sin(yaw)*right - cos(yaw)*forward,-20,20)
+    戻す 無
+終わり
+関数 ctrl_zoom(steps):
+    state["camDist"] = ctrl_limit(state["camDist"]*(1.14 ** (-ctrl_limit(steps,-15,15))),4.5,52)
+    戻す 無
+終わり
+関数 ctrl_speed():
+    もし state["speed"] >= 1 なら
+        state["speed"] = 0.25
+    それ以外もし state["speed"] < 0.5 なら
+        state["speed"] = 0.5
+    それ以外
+        state["speed"] = 1
+    終わり
+    ctrl_note("時間倍率: "+to_string(state["speed"]))
+    戻す 無
+終わり
+関数 ctrl_gravity():
+    変数 g = state["gravity"]
+    もし abs(g+9.81) < 0.1 なら
+        world_gravity(-1.62)
+        ctrl_note("月: 1.62 m/s²")
+    それ以外もし abs(g+1.62)<0.1 なら
+        world_gravity(-24.79)
+        ctrl_note("木星: 24.79 m/s²")
+    それ以外もし abs(g+24.79)<0.1 なら
+        world_gravity(0)
+        ctrl_note("無重力")
+    それ以外
+        world_gravity(-9.81)
+        ctrl_note("地球: 9.81 m/s²")
+    終わり
+    戻す 無
+終わり
+
+// キー操作とSDLの読み取りを分け、同じコマンドを自動テストからも検証できるようにする。
+関数 controls_command(key, ray):
+    もし key=="1" または key=="2" または key=="3" または key=="4" または key=="R" なら
+        ctrl_cancel_gesture()
+        変数 n = state["scene"]
+        もし key!="R" なら
+            n = to_number(key)
+        終わり
+        scene_load(n)
+        state["stepOnce"] = 偽
+        戻す 真
+    終わり
+    もし key=="ESC" なら
+        ctrl_cancel_gesture()
+        state["quit"] = 真
+    それ以外もし key=="SPACE" なら
+        state["paused"] = state["paused"] == 偽
+        state["stepOnce"] = 偽
+    それ以外もし key=="Y" なら
+        state["stepOnce"] = state["paused"]
+    それ以外もし key=="T" なら
+        ctrl_cancel_gesture()
+        scene_action()
+    それ以外もし key=="G" なら
+        ctrl_gravity()
+    それ以外もし key=="V" なら
+        ctrl_speed()
+    それ以外もし key=="L" なら
+        state["quality"] = state["quality"] == 偽
+    それ以外もし key=="H" なら
+        ctrl_cancel_gesture()
+        state["helpOpen"] = state["helpOpen"] != 真
+        controls_help()
+    それ以外もし key=="B" または key=="N" または key=="C" なら
+        ctrl_cancel_gesture()
+        もし key=="B" なら
+            ctrl_spawn("ball",ray)
+        それ以外もし key=="N" なら
+            ctrl_spawn("box",ray)
+        それ以外
+            ctrl_spawn("capsule",ray)
+        終わり
+    それ以外もし key=="TAB" なら
+        ctrl_cancel_gesture()
+        ctrl_cycle_selection()
+    それ以外もし key=="F" または key=="X" または key=="I" なら
+        変数 id = state["selected"]
+        変数 o = world_find(id)
+        もし o == 無 なら
+            戻す 偽
+        終わり
+        もし o["fixed"] なら
+            戻す 偽
+        終わり
+        ctrl_cancel_gesture()
+        もし key=="F" なら
+            変数 pos = P["位置取得"](id)
+            state["camX"] = pos[0]
+            state["camY"] = pos[1]
+            state["camZ"] = pos[2]
+            state["camDist"] = ctrl_limit(state["camDist"],7,16)
+        それ以外もし key=="X" なら
+            world_remove(id)
+            state["selected"] = -1
+            ctrl_note("取り除きました")
+        それ以外
+            変数 yaw = state["camYaw"] * CTRL_RAD
+            world_impulse(id,-2.5*sin(yaw),4.0,-2.5*cos(yaw))
+            ctrl_note("弾ませました")
+        終わり
+    それ以外
+        戻す 偽
+    終わり
+    戻す 真
+終わり
+
+関数 ctrl_held(key):
+    戻す G["キー"](ctrlCodes[key])
+終わり
+関数 ctrl_camera_keys(dt):
+    変数 sideways = 0
+    変数 forward = 0
+    もし ctrl_held("W") なら
+        forward = forward+1
+    終わり
+    もし ctrl_held("S") なら
+        forward = forward-1
+    終わり
+    もし ctrl_held("D") なら
+        sideways = sideways+1
+    終わり
+    もし ctrl_held("A") なら
+        sideways = sideways-1
+    終わり
+    もし sideways!=0 または forward!=0 なら
+        変数 speed = state["camDist"]*dt*0.60 / sqrt(sideways*sideways+forward*forward)
+        ctrl_pan(sideways*speed,forward*speed)
+    終わり
+    もし ctrl_held("LEFT") なら
+        ctrl_orbit(-70*dt,0)
+    終わり
+    もし ctrl_held("RIGHT") なら
+        ctrl_orbit(70*dt,0)
+    終わり
+    もし ctrl_held("UP") なら
+        ctrl_orbit(0,55*dt)
+    終わり
+    もし ctrl_held("DOWN") なら
+        ctrl_orbit(0,-55*dt)
+    終わり
+    もし ctrl_held("Q") なら
+        ctrl_zoom(-7*dt)
+    終わり
+    もし ctrl_held("E") なら
+        ctrl_zoom(7*dt)
+    終わり
+    戻す 無
+終わり
+// 画面前面の札は3Dワールドを覆う。札をクリックして奥の物体を誤選択しない。
+// 30_render.jpの配置と同じ論理ピクセル・縮尺を使う（SDLのマウス座標も論理ピクセル）。
+関数 ctrl_in_view(px,py,w,h):
+    戻す w>0 かつ h>0 かつ px>=0 かつ py>=0 かつ px<w かつ py<h
+終わり
+関数 ctrl_over_hud(px,py,w,h):
+    もし state["helpOpen"] なら
+        戻す 真
+    終わり
+    変数 scale=min(1,min(w/900,h/570))
+    もし px>=14 かつ px<=14+284*scale かつ py>=14 かつ py<=14+71*scale なら
+        戻す 真
+    終わり
+    もし px>=w-14-161*scale かつ px<=w-14 かつ py>=14 かつ py<=14+76*scale なら
+        戻す 真
+    終わり
+    もし px>=14 かつ px<=14+550*scale かつ py>=h-14-42*scale かつ py<=h-14 なら
+        戻す 真
+    終わり
+    戻す state["selected"]>=0 かつ px>=w-14-170*scale かつ px<=w-14 かつ py>=h-14-32*scale かつ py<=h-14
+終わり
+
+// ジェスチャの主導権は最初に押したボタンに固定する。もう一方やShiftが途中で
+// 変化しても、物体移動とカメラが競合しない。両ボタンを離すまで次の操作は始めない。
+関数 ctrl_pointer_tick(px,py,w,h,leftNow,rightNow,shiftNow):
+    変数 oldLeft=ctrlMouse["left"]
+    変数 oldRight=ctrlMouse["right"]
+    変数 prevW=ctrlMouse["width"]
+    変数 prevH=ctrlMouse["height"]
+    変数 dx=px-ctrlMouse["lastX"]
+    変数 dy=py-ctrlMouse["lastY"]
+    変数 inView=ctrl_in_view(px,py,w,h)
+    変数 inHud=ctrl_over_hud(px,py,w,h)
+    ctrlMouse["left"]=leftNow
+    ctrlMouse["right"]=rightNow
+    ctrlMouse["lastX"]=px
+    ctrlMouse["lastY"]=py
+    ctrlMouse["width"]=w
+    ctrlMouse["height"]=h
+    もし prevW>0 かつ (w!=prevW または h!=prevH) なら
+        ctrl_cancel_gesture()
+        戻す 無
+    終わり
+    もし inView==偽 なら
+        ctrl_cancel_gesture()
+        戻す 無
+    終わり
+    変数 gesture=ctrlMouse["gesture"]
+    もし oldLeft==偽 かつ oldRight==偽 なら
+        もし leftNow または rightNow なら
+            ctrlMouse["startX"]=px
+            ctrlMouse["startY"]=py
+            ctrlMouse["moved"]=偽
+            もし inHud なら
+                ctrlMouse["gesture"]="blocked"
+            それ以外もし leftNow なら
+                もし shiftNow なら
+                    ctrlMouse["gesture"]="body"
+                    ctrl_begin_drag(controls_ray(px,py,w,h))
+                それ以外
+                    ctrlMouse["gesture"]="orbit"
+                終わり
+            それ以外
+                ctrlMouse["gesture"]="pan"
+            終わり
+        終わり
+        戻す 無
+    終わり
+    もし gesture=="orbit" なら
+        変数 mx=px-ctrlMouse["startX"]
+        変数 my=py-ctrlMouse["startY"]
+        もし mx*mx+my*my>16 なら
+            ctrlMouse["moved"]=真
+        終わり
+        もし leftNow かつ ctrlMouse["moved"] なら
+            ctrl_orbit(-dx*0.32,dy*0.27)
+        それ以外もし leftNow==偽 なら
+            もし ctrlMouse["moved"]==偽 かつ inHud==偽 なら
+                ctrl_pick(controls_ray(px,py,w,h))
+            終わり
+            ctrl_cancel_gesture()
+        終わり
+    それ以外もし gesture=="body" なら
+        もし leftNow なら
+            ctrl_drag_to(controls_ray(px,py,w,h))
+        それ以外
+            ctrl_cancel_gesture()
+        終わり
+    それ以外もし gesture=="pan" なら
+        もし rightNow なら
+            変数 factor=2*tan(controls_fov()*CTRL_RAD/2)*state["camDist"]/max(1,h)
+            ctrl_pan(-dx*factor,-dy*factor)
+        それ以外
+            ctrl_cancel_gesture()
+        終わり
+    終わり
+    もし leftNow==偽 かつ rightNow==偽 なら
+        ctrlMouse["gesture"]=""
+    終わり
+    戻す 無
+終わり
+関数 controls_tick(dt):
+    もし ctrlCodes["SPACE"] == 無 なら
+        各 name を ctrlNames の中:
+            ctrlCodes[name] = G["キーコード"](name)
+        終わり
+    終わり
+    変数 px=G["マウスX"]()
+    変数 py=G["マウスY"]()
+    変数 w=G["幅取得"]()
+    変数 h=G["高さ取得"]()
+    変数 leftNow=G["マウスボタン"](1)
+    変数 rightNow=G["マウスボタン"](3)
+    // ボタンによる編集中はカメラのキーボード操作も抑止。再計算する座標は
+    // すべて同じ画面の大きさと現在のカメラを使う。
+    もし leftNow==偽 かつ rightNow==偽 かつ ctrlMouse["left"]==偽 かつ ctrlMouse["right"]==偽 かつ state["helpOpen"]==偽 なら
+        ctrl_camera_keys(ctrl_limit(dt,0,0.08))
+        変数 scroll=G["スクロール"]()
+        もし scroll!=0 なら
+            ctrl_zoom(scroll)
+        終わり
+    終わり
+    ctrl_pointer_tick(px,py,w,h,leftNow,rightNow,ctrl_held("SHIFT") または G["キー"](229))
+    各 key を ["1","2","3","4","R","T","SPACE","Y","G","V","L","H","ESC","B","N","C","TAB","F","I","X"] の中:
+        もし G["キー押し"](ctrlCodes[key]) なら
+            // 画面外や札の上からの追加は、画面の中心を使う。
+            変数 ray=controls_ray(px,py,w,h)
+            もし ctrl_in_view(px,py,w,h)==偽 または ctrl_over_hud(px,py,w,h) なら
+                ray=controls_ray(w*0.5,h*0.5,w,h)
+            終わり
+            controls_command(key,ray)
+        終わり
+    終わり
+    戻す 無
+終わり

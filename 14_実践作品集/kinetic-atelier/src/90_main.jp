@@ -1,0 +1,76 @@
+# 実行ループ。描画速度とシミュレーションの時間刻みを分離する。
+# 描画が一時的に重くなっても、巨大な1ステップで物体が貫通しないようにする。
+関数 atelier_step():
+    scene_tick(FIXED_DT)
+    world_step(FIXED_DT)
+    state["elapsed"] = state["elapsed"] + FIXED_DT
+終わり
+
+関数 メイン():
+    # run.py の --scene と --frames は起動・試験時の選択にだけ使用する。
+    変数 initial = 1
+    変数 frameLimit = 0
+    もし 長さ(引数) >= 1 なら
+        initial = 数値化(引数[0])
+        もし initial < 1 または initial > 4 なら
+            initial = 1
+        終わり
+    終わり
+    もし 長さ(引数) >= 2 なら
+        frameLimit = 最大(0, 数値化(引数[1]))
+    終わり
+
+    もし render_init() == 偽 なら
+        表示("ERROR: ネイティブ3Dウィンドウを初期化できません。SDL2とOpenGL 3.3を確認してください。")
+        戻す 1
+    終わり
+    scene_load(initial)
+    もし world_live == 偽 なら
+        render_finish()
+        表示("ERROR: 物理世界を作成できません。")
+        戻す 1
+    終わり
+    controls_help()
+    変数 accumulator = 0.0
+    変数 previousScene = state["scene"]
+    変数 previousTicks = world_ticks
+    表示("ATELIER_READY scene=" + 文字列化(state["scene"]))
+    条件 state["quit"] == 偽 かつ G["更新"]() の間
+        変数 dt = 最小(0.05, 最大(0.0, G["デルタ取得"]()))
+        # カメラ・入力は表示フレームの時間で更新。
+        controls_tick(dt)
+        もし state["quit"] なら
+            抜ける
+        終わり
+        # リセット/シーン切替直後に前の世界の端数ステップを持ち越さない。
+        もし previousScene != state["scene"] または world_ticks < previousTicks なら
+            accumulator = 0
+        終わり
+        previousScene = state["scene"]
+        もし state["paused"] なら
+            accumulator = 0
+            もし state["stepOnce"] なら
+                atelier_step()
+            終わり
+        それ以外
+            accumulator = 最小(FIXED_DT * MAX_STEPS, accumulator + dt * state["speed"])
+            変数 count = 0
+            条件 accumulator >= FIXED_DT かつ count < MAX_STEPS の間
+                atelier_step()
+                accumulator = accumulator - FIXED_DT
+                count = count + 1
+            終わり
+        終わり
+        state["stepOnce"] = 偽
+        previousTicks = world_ticks
+        render_frame(dt)
+        state["frames"] = state["frames"] + 1
+        もし frameLimit > 0 かつ state["frames"] >= frameLimit なら
+            抜ける
+        終わり
+    終わり
+    表示("ATELIER_DONE scene=" + 文字列化(state["scene"]) + " frames=" + 文字列化(state["frames"]) + " ticks=" + 文字列化(world_ticks))
+    world_finish()
+    render_finish()
+    戻す 0
+終わり

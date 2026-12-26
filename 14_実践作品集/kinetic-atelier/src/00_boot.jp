@@ -1,0 +1,11 @@
+# Kinetic Atelier / はじむ物理工房
+# はじむ v1.5.2 と公式 native パッケージによる3D物理実験。
+# G は登録版の描画・入力、P は登録版を基に接触のみ修正したローカルの剛体計算。
+# 詳細は native/README.md。描画のメッシュ番号と剛体の番号を混同しない。
+取り込む "engine_3d" として G
+取り込む "./native/physics_lab.hjp" として P
+
+# UI・カメラ・実験で共通する値。シミュレーション自体は world が所有する。
+変数 state = { "scene": 1, "paused": 偽, "gravity": -9.81, "selected": -1, "camYaw": 35.0, "camPitch": 28.0, "camDist": 24.0, "camX": 0.0, "camY": 2.0, "camZ": 0.0, "quality": 真, "elapsed": 0.0, "mode": 0, "speed": 1.0, "quit": 偽, "stepOnce": 偽, "notice": "", "frames": 0, "helpOpen": 偽}
+定数 FIXED_DT = 1 / 240
+定数 MAX_STEPS = 32

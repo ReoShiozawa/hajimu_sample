@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "name": "kinetic-atelier",
+  "version": "1.0.0",
+  "description": "Kinetic Atelier / はじむ物理工房",
+  "author": "Reo Shiozawa",
+  "entry": "atelier.jp",
+  "dependencies": {
+    "engine_3d": {
+      "version": "2.0.0"
+    },
+    "engine_physics": {
+      "version": "1.0.0"
+    }
+  }
+}

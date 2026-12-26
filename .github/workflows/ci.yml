@@ -1,5 +1,4 @@
-name: CI
-
+name: サンプル検証
 on:
   push:
     branches: [main]
@@ -11,24 +10,75 @@ permissions:
   contents: read
 
 jobs:
-  parse-examples:
-    runs-on: ubuntu-latest
+  lessons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: ReoShiozawa/hajimu
-          path: _hajimu
-      - name: Hajimuをビルド
+          persist-credentials: false
+      - name: 公式の固定版処理系を取得
+        shell: bash
         run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/nihongo-linux-x64 -o hajimu
+          echo "ee15e1241940a28ab4dc84fb95015e1bb927b2450f43d6719fe491301a86d55d  hajimu" | sha256sum --check --strict
+          chmod +x hajimu
+      - name: 検査ツール・作品ランチャー・3D配布物の回帰テスト
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s tests -p 'test_*.py' -v
+          python3 -B -m unittest discover -s 14_実践作品集/tests -p test_launch.py -v
+          python3 -B -m unittest discover -s 14_実践作品集/kinetic-atelier/tests -p test_source.py -v
+      - name: ネットワークから隔離して構文・オフラインCLI・教材リンクを検証
+        shell: bash
+        run: |
+          set -euo pipefail
+          # unshare に必要な権限はここだけ。教材と検査スクリプトは一般ユーザーで実行する。
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" \
+            --clear-groups --no-new-privs python3 -B tools/verify_examples.py \
+            --runtime "$RUNNER_TEMP/hajimu"
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" \
+            --clear-groups --no-new-privs env HAJIMU_BIN="$RUNNER_TEMP/hajimu" \
+            python3 -B -m unittest discover -s 10_ゲーム開発/tests -p test_games.py -v
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" \
+            --clear-groups --no-new-privs python3 -B 04_組み込み関数/tests/test_math.py \
+            --hajimu "$RUNNER_TEMP/hajimu"
+
+  package-examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 公式固定版とシステム依存を導入
+        shell: bash
+        run: |
+          set -euo pipefail
           sudo apt-get update -q
-          sudo apt-get install -y libssl-dev libcurl4-openssl-dev
-          make -C _hajimu
-      - name: 全サンプルの構文検査
+          sudo apt-get install -y --no-install-recommends libcairo2 fonts-noto-cjk ffmpeg poppler-utils
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/nihongo-linux-x64 -o hajimu
+          echo "ee15e1241940a28ab4dc84fb95015e1bb927b2450f43d6719fe491301a86d55d  hajimu" | sha256sum --check --strict
+          chmod +x hajimu
+      - name: レジストリの固定済みパッケージを導入・監査
+        working-directory: 15_公式パッケージ入門
+        shell: bash
         run: |
-          status=0
-          while IFS= read -r file; do
-            echo "checking: $file"
-            _hajimu/nihongo -a "$file" >/dev/null || status=$?
-          done < <(find . -name '*.jp' -type f -print | sort)
-          exit "$status"
+          set -euo pipefail
+          export HOME="$(mktemp -d)"
+          "$RUNNER_TEMP/hajimu" pkg install
+          "$RUNNER_TEMP/hajimu" pkg audit
+          git diff --exit-code -- hajimu.json hajimu.lock
+      - name: ネットワーク隔離下でPDF・合成PNG・仮想端末を実行
+        working-directory: 15_公式パッケージ入門
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" \
+            --clear-groups --no-new-privs python3 -B verify.py --hajimu "$RUNNER_TEMP/hajimu"

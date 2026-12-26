@@ -64,6 +64,20 @@ class LauncherTests(unittest.TestCase):
                 self.assertTrue(opened.call_args.args[0].is_file())
 
 
+    def test_atelier_uses_scene_without_shell(self):
+        parser = launch.build_parser()
+        args = parser.parse_args(["atelier", "--scene", "2", "--frames", "8"])
+        with patch("launch.subprocess.run", return_value=SimpleNamespace(returncode=7)) as child:
+            self.assertEqual(launch.run_atelier(args.scene, args.setup, args.frames), 7)
+            command = child.call_args.args[0]
+            self.assertEqual(command[-4:], ["--scene", "2", "--frames", "8"])
+            self.assertEqual(child.call_args.kwargs["cwd"].name, "kinetic-atelier")
+
+    def test_atelier_setup_only_installs_dependencies(self):
+        with patch("launch.subprocess.run", return_value=SimpleNamespace(returncode=0)) as child:
+            self.assertEqual(launch.run_atelier(1, True, 0), 0)
+            self.assertEqual(child.call_args.args[0][2:], ["--setup"])
+
     def test_parser_keeps_project_options_separate(self):
         # 責務の違う作品のCLI引数が混ざらないことを確認する。
         parser = launch.build_parser()

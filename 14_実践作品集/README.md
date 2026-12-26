@@ -1,12 +1,15 @@
 # はじむ実践作品集
 
-文法を覚えたあと、実際に役立つものを作るための3つの教材です。日本語のプログラミング言語「[はじむ](https://github.com/ReoShiozawa/hajimu)」と公式ネイティブパッケージを使います。
+文法を覚えたあと、一つの入力がどのように結果に変わるかを、動く作品で追うための4つの教材です。日本語のプログラミング言語「[はじむ](https://github.com/ReoShiozawa/hajimu)」と公式ネイティブパッケージを使います。
 
 | 作品 | 学べること | 利用するパッケージ |
 |---|---|---|
 | [文化祭の採算帳 Pro](data-analysis/) | CSV、集計、損益分岐点、Excel、グラフ、入力検証 | dataframe / plot / jp_cel |
 | [棚番 Pro](desktop-inventory/) | GUI、イベント処理、データベース、トランザクション、バックアップ | GUI / SQLite |
 | [振り子実験室 Pro](python-science/) | 数値計算、回帰分析、不確かさ、訓練・評価の分離、Python連携 | Python |
+| [はじむ物理工房](kinetic-atelier/) | 3D描画、剛体、入力処理、固定時間刻み | engine_3d / engine_physicsを基にした作品専用ビルド |
+
+**迷ったら：** 数字の動きを追いたい人は「採算帳」、操作の裏側を読みたい人は「棚番」、物理を実験データで考えたい人は「振り子実験室」へ。画面の中で試したい人は「物理工房」の[実動動画（43秒）](kinetic-atelier/docs/demo.mp4)からどうぞ。
 
 ## 作品
 
@@ -34,9 +37,18 @@
 
 ![合成データによる物理モデルの比較](docs/science.png)
 
+### はじむ物理工房（Kinetic Atelier）
+
+ビー玉の走路、18枚のドミノ、振り子とばね、部品を置ける工作台を切り替えます。
+たとえばドミノの間隔を一箇所変え、最後まで倒れるかを観察できます。
+
+[実画面と起動手順](kinetic-atelier/README.md) ｜ [一つの球をコードで追う](kinetic-atelier/docs/educational.md) ｜ [実験台の設計](kinetic-atelier/src/20_scenes.jp)
+
+![18枚のドミノが倒れる途中のMac実画面](kinetic-atelier/docs/screenshots/scene-2-action.png)
+
 ## はじめ方
 
-1. はじむ v1.5.2 以上と Python 3.10 以上を用意してください。はじむのインストールは[公式リリース](https://github.com/ReoShiozawa/hajimu/releases)を参照します。
+1. Python 3.10以上と、はじむの実行環境を用意します。共通の検証版はv1.5.2。物理工房はApple Silicon Mac用の公式v1.5.2配布物を指定し、それ以外の作品は各READMEの対応版に従います。はじむのインストールは[公式リリース](https://github.com/ReoShiozawa/hajimu/releases)を参照します。
 2. 各作品のREADMEで、対応するOSと固定版のパッケージ、実行時依存ライブラリの準備を確認してください。配布物は既知のSHA-256と照合して使います。
 3. まずサンプルを実行し、結果を見てからコードに進みましょう。
 
@@ -51,6 +63,8 @@ python3 launch.py doctor
 python3 launch.py sales --open
 python3 launch.py inventory --demo
 python3 launch.py science --open
+python3 launch.py atelier --setup       # 工房の依存準備。初回だけ通信
+python3 launch.py atelier --scene 2     # ドミノ。画面内で T を押す
 ```
 
 必要に応じて、環境変数 `HAJIMU_BIN` に実行ファイル、`HAJIMU_REGISTRY_DIR` に公式配布物を準備したレジストリの場所を指定します。OSやCPUにより使えるネイティブパッケージが異なります。
@@ -80,7 +94,7 @@ python3 launch.py inventory
 
 [実践作品の読み方・テストの考え方](docs/学習ガイド.md)も参考にしてください。
 
-3作品とも、はじむのスクリプトと公式パッケージを中核にしています。Pythonは起動・入出力や表示、振り子の統計処理などを担当し、HTML/CSS/JavaScriptは表示と操作を担当します。どの責務をどの言語に任せるかも学習対象です。
+4作品とも、はじむのスクリプトと公式パッケージを中核にしています。Pythonは起動・入出力や表示、振り子の統計処理などを担当し、HTML/CSS/JavaScriptは表示と操作を担当します。どの責務をどの言語に任せるかも学習対象です。
 
 ## コードの構成
 
@@ -92,6 +106,6 @@ python3 launch.py inventory
 
 ## ライセンスと注意事項
 
-このリポジトリのオリジナルソースは[MIT License](../LICENSE)です。同梱の第三者ライセンス文書および各公式パッケージのライセンスはそれぞれの条件に従います。ネイティブライブラリ、生成したMacアプリ、利用者のデータベースはリポジトリに含めません。
+このリポジトリのオリジナルソースは[MIT License](../LICENSE)です。同梱の第三者ライセンス文書および各公式パッケージのライセンスはそれぞれの条件に従います。ダウンロードした公式パッケージや利用者のデータベース、生成したMacアプリは同梱しません。例外は物理工房専用のMac arm64物理ライブラリ1本です。[ソースの来歴・差分・再ビルド手順](kinetic-atelier/native/README.md)と照合用のハッシュを併記しています。
 
 macOS（Apple Silicon）を主な検証環境とした教育用教材です。実環境での長期間の業務運用、他OSの完全互換性、モデルの実測精度を保証するものではありません。

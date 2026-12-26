@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "name": "package-introduction",
+  "version": "1.0.0",
+  "description": "公式パッケージの最小実践例",
+  "author": "Reo Shiozawa",
+  "entry": "01_pdf_report.jp",
+  "dependencies": {
+    "hajimu_pdf": { "version": "0.2.0" },
+    "hajimu_camera": { "version": "0.2.0" },
+    "hajimu_serial": { "version": "0.2.0" }
+  }
+}

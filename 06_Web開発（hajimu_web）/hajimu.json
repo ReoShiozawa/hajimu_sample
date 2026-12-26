@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "name": "sample-web",
+  "version": "1.0.0",
+  "entry": "01_hello_server.jp",
+  "dependencies": {
+    "hajimu_web": {
+      "version": "5.4.1"
+    }
+  }
+}

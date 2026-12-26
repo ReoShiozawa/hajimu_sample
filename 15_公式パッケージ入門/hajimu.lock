@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "hajimu_pdf": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_pdf.git",
+      "commit": "931efb5368842555648258a6ec861df1beec6d0b",
+      "distribution": "source",
+      "macos-arm64": "951522e4c530122e386b70f9d0a70abfe807076c8aa0f244ec89474d20f64bf4",
+      "linux-x64": "71f778501428cc34e7527d43f4be1864dac58a84ab08355bee8a3c71a981ad6c",
+      "windows-x64": "51e943c07233e9c0a5ea49f98f405921d50069fe55c856753eb04a29a851561a"
+    },
+    "hajimu_camera": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_camera.git",
+      "commit": "f3f52bcaa40c857892ddbfe83e30c216dd110b92",
+      "distribution": "source",
+      "macos-arm64": "b8bd34247939cd772a1f74ea7379f5bc01d8ec36aab08091180ac45560b385dd",
+      "linux-x64": "2c888f79d4c7a8b8d833aab4425581ee95dab8a1fde72b70a983641afedafc5a",
+      "windows-x64": "5318503d10f63494cb4a8bcabc5f68151f4b2f40cba722f0db3a8a85fe0949d4"
+    },
+    "hajimu_serial": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_serial.git",
+      "commit": "807c1d51e426c308bf994f2731b7523718610701",
+      "distribution": "source",
+      "macos-arm64": "f8a3ef77939032ce125fec9fcfa14d44a1ba148bc5cf15f057798405833ab706",
+      "linux-x64": "375e46e6ec538910be6c628fd9ea20140ee0329addcc84bdc3fd6c08ac813d09",
+      "windows-x64": "a614aca3e4b8065f022575a21eee7c03b49c9748d4672b3e6a15d5074bb1f182"
+    }
+  }
+}

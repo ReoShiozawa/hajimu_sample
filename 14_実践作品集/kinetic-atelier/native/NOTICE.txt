@@ -1,0 +1,6 @@
+The sandbox-local physics plugin is derived from ReoShiozawa/hajimu_engine_physics,
+commit 8285a38723d3df09dafe65423767d803eaa735ff (v1.0.0), an MIT-licensed project
+as declared in hajimu.json and README.md. Upstream plugin credits: jp-physics contributors.
+The API glue uses the Hajimu v1.5.2 header files by Reo Shiozawa (MIT; see LICENSE-Hajimu.txt).
+Local modifications are precisely described by contact.patch. This is not a signed
+official registry release, nor is this an upstream change.
