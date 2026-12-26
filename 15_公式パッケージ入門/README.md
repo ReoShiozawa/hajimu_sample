@@ -77,4 +77,4 @@ python3 verify.py
 
 一時フォルダーでPDFとPNGの生成、合計・寸法、再実行での上書き防止、仮想端末の分割受信を検証します。PDF本文の文字抽出も必要な場合はPopplerの `pdftotext` を導入します。
 
-Apple Silicon Macの公式版で全例を実行確認済み。仮想端末はmacOS/Linuxを対象とし、Windowsでは未対応です。Linux・WindowsのPDFと画像実動、および実物のカメラ・シリアル機器は未検証です。より詳しいAPIは[PDF](https://github.com/ReoShiozawa/hajimu_pdf)、[camera](https://github.com/ReoShiozawa/hajimu_camera)、[serial](https://github.com/ReoShiozawa/hajimu_serial)を参照してください。
+Apple Silicon Macの公式版と GitHub Actions の Ubuntu 24.04 x64 で、全例の生成・再実行・仮想端末による往復を確認済みです。WindowsでのPDF・画像の実動、実物のカメラ・シリアル機器は未検証。仮想端末はmacOS/Linuxを対象とし、Windowsでは未対応です。より詳しいAPIは[PDF](https://github.com/ReoShiozawa/hajimu_pdf)、[camera](https://github.com/ReoShiozawa/hajimu_camera)、[serial](https://github.com/ReoShiozawa/hajimu_serial)を参照してください。
