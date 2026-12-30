@@ -10,6 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  native-workflows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 16_実用パッケージ
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 第16章の導入と実行結果を確認
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libcurl4t64 libsodium23 libicu74 libyaml-0-2 libssl3t64 libxml2 libopenblas0
+          curl -fsSL --retry 3 --proto '=https' https://github.com/ReoShiozawa/hajimu/releases/download/v1.6.0/nihongo-linux-x64 -o "$RUNNER_TEMP/hajimu"
+          echo "43f6162422a2464bda831e84df22a19d0d9410f61743e86fc065af18a53037b3  $RUNNER_TEMP/hajimu" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/hajimu"
+          "$RUNNER_TEMP/hajimu" pkg install
+          git diff --exit-code -- hajimu.lock
+          python3 verify.py "$RUNNER_TEMP/hajimu"
+
   lessons:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

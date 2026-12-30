@@ -1,0 +1,7 @@
+取り込む "hajimu_log" として P
+変数 logger = P["開く"]("events.jsonl", "info")
+if is_null(logger):
+    throw P["エラー"]()
+end
+表示(P["記録"](logger, "info", "完了", {"件数": 3}))
+P["閉じる"](logger)

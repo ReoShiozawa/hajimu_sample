@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "name": "native-workflows",
+  "version": "1.0.0",
+  "author": "Reo Shiozawa",
+  "entry": "01_http.jp",
+  "dependencies": {
+    "hajimu_http": {
+      "version": "0.2.0"
+    },
+    "hajimu_crypto": {
+      "version": "0.2.0"
+    },
+    "hajimu_datetime": {
+      "version": "0.2.0"
+    },
+    "hajimu_log": {
+      "version": "0.2.0"
+    },
+    "hajimu_config": {
+      "version": "0.2.0"
+    },
+    "hajimu_auth": {
+      "version": "0.2.0"
+    },
+    "hajimu_html": {
+      "version": "0.2.0"
+    },
+    "hajimu_onnx": {
+      "version": "0.2.0"
+    },
+    "hajimu_science": {
+      "version": "0.2.0"
+    },
+    "hajimu_japanese": {
+      "version": "0.2.0"
+    },
+    "hajimu_stats": {
+      "version": "0.2.0"
+    },
+    "hajimu_linalg": {
+      "version": "0.2.0"
+    },
+    "hajimu_nn": {
+      "version": "0.2.0"
+    },
+    "hajimu_chemistry": {
+      "version": "0.2.0"
+    },
+    "hajimu_features": {
+      "version": "0.2.0"
+    },
+    "hajimu_signal": {
+      "version": "0.2.0"
+    }
+  }
+}

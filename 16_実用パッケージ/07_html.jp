@@ -1,0 +1,3 @@
+取り込む "hajimu_html" として P
+変数 対象HTML = P["解析"]("<ul><li>東京</li><li>京都</li></ul>")
+表示(P["テキスト列"](対象HTML, "ul > li"))

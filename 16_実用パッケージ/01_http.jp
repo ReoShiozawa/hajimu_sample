@@ -1,0 +1,2 @@
+取り込む "hajimu_http" として P
+表示(P["クエリ追加"]("https://example.org/find", [["q","A&B"]]))

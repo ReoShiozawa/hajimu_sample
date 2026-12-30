@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "hajimu_http": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_http.git",
+      "commit": "1184204d7f5c224c00c45fbb28ac274e44a9c6ee",
+      "distribution": "source",
+      "macos-arm64": "01dc0ba3992f9eb52665e44e80ec156fec19939947d121cee43ecf669261da0a",
+      "linux-x64": "274875b1aa2af5814c1d1e8c918113aa4063e9735b39f370b0181baff6f37792",
+      "windows-x64": "c105e83f9b1eeb51941c2b8397460e83315340a32d0e9192caa66848b4a39e72"
+    },
+    "hajimu_crypto": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_crypto.git",
+      "commit": "35d30778754f6e3009abc1d871ad9a3448474f79",
+      "distribution": "source",
+      "macos-arm64": "75dfd38307474f19fee35a9420fb96c83219180028491ff8603c42080b12eaae",
+      "linux-x64": "ea28debe6bf422db7b251976fac1a9f5aeca6603522ae27bdd92e718942128e0",
+      "windows-x64": "c1b69dacd446713ab92cab8ec662c940fe041f99a5ca8a23066e1e17674f701a"
+    },
+    "hajimu_datetime": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_datetime.git",
+      "commit": "b142a62242d7107244694448c0c8be8a880c1229",
+      "distribution": "source",
+      "macos-arm64": "c648a332922a58cb8791d5fe1dfdab95b0b64022608ed6cbfdc53693570514e8",
+      "linux-x64": "0ea680090ddc204bed38a010c2e8124c217da4f770e60476d204fe4919a7cfd4",
+      "windows-x64": "0ab90d92b066ee40594eefa53858da16ccc41aa382af0754f92957f31f81c370"
+    },
+    "hajimu_log": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_log.git",
+      "commit": "8a640baf4880c4f690ce9892e23c44066c43eeb4",
+      "distribution": "source",
+      "macos-arm64": "6651c7891d55008df440b75bff0b53fbf8791eeb3d9374ccf7fbcb028535bc69",
+      "linux-x64": "24407128c485a82d5be02c4bf1268e46536a76a59c88b9e26103d9d8c5a7b1b8",
+      "windows-x64": "7f38c5f93ed2a4160cbcc0e34e594f552d640ce4859a7c8bd4a0b7aa651fe5a4"
+    },
+    "hajimu_config": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_config.git",
+      "commit": "ca495adf414976cef466b77410f0d07ca3c28ef3",
+      "distribution": "source",
+      "macos-arm64": "0b902b0e33d6567078a231699e07d2bc9b63c85b13adcf6bc623929a2c8a33f6",
+      "linux-x64": "a965bdf1a04ca4248601d283992cdb714c4b4aebfedc183e8a61a09057261f24",
+      "windows-x64": "5790d6601f01fdc14c23382fc7392018a1247f6b66468bbd67bb4f1080de66e1"
+    },
+    "hajimu_auth": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_auth.git",
+      "commit": "32cca8937cffeb570b4f60fe3baf85651760227a",
+      "distribution": "source",
+      "macos-arm64": "2722b79c5c23e494f4c857b6adeab352293f18a45b7aa22d9a460572e964d685",
+      "linux-x64": "15be74f1038bc9cd29392fa8ceec41131eae49a5e42052bc9e23a79e1c989349",
+      "windows-x64": "d171bc8b2295070a25dafb94ff548120c752981cd18964cf2b4f5dc38e47d31c"
+    },
+    "hajimu_html": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_html.git",
+      "commit": "da7bc27278784f8d848ff4f52760c4654853937d",
+      "distribution": "source",
+      "macos-arm64": "40182cf9323cdcf90aa85dd869fa36d1e035180be71658ca50cf1b901afa2e72",
+      "linux-x64": "ce90558c580b72ab214fc3684fad57894111705b8fed38b9d398241ccd5f6185",
+      "windows-x64": "21c76887a30e242c4b398b10016744dc10afedb8ce3201a8136178a7eea59042"
+    },
+    "hajimu_onnx": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_onnx.git",
+      "commit": "8da53078f368dd3f60b5fdd015d469c436d18a1f",
+      "distribution": "source",
+      "macos-arm64": "b9fdd1234606ecf1bbe5df4de58a0ee3d47cbb3337981cf26644265b48a3f0be",
+      "linux-x64": "80229693efdfb430bdfdeaea771dba6d9c56352cfa089a06c5ec2dc5bfb031c9",
+      "windows-x64": "8014d82ac1e508cf52995c7b69010bb3978c25ad8539bf98a1d42ac181f05755"
+    },
+    "hajimu_science": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_science.git",
+      "commit": "bbb67ef5411a5531819be9ff2cc8c582e4c11792",
+      "distribution": "source",
+      "macos-arm64": "3da82f926268013b137d46301ce5f47b96b617904be7fc183a3a6125477657e2",
+      "linux-x64": "749b94d655b4e3dd41452389d684a36a48e2bb40e5e8d967d5bfa3ed43eacb41",
+      "windows-x64": "43d7e49fc5419a4862a5af5d9f7d62b290b75fe855edfe2652fe2e8497c5afea"
+    },
+    "hajimu_japanese": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_japanese.git",
+      "commit": "e928c97faf1c240cb32cd9dd1a1434beef46540d",
+      "distribution": "source",
+      "macos-arm64": "064586e518552233aad742371b3da4c2f66fbd7394ba83293c96ed4e4a34c41c",
+      "linux-x64": "8f373c2de0dbff8eeafa021597114a1a31e5a00728236cfcd178991e60ec9526",
+      "windows-x64": "9a28ead7cc04f8123e1618a30427fe7beac35c1359ddc77bc7633ffb6d6b38cf"
+    },
+    "hajimu_stats": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_stats.git",
+      "commit": "d9cef8be625498993de62b13177bc138525c1c43",
+      "distribution": "source",
+      "macos-arm64": "c03908b38897212882b06f976ea0bb456104cb7cb7e6597d704a76fb03207986",
+      "linux-x64": "0c2dfa6349414211b28cb2d4bb4ad2d02e1187f7a5ce89fa8aeead9b46e73536",
+      "windows-x64": "2586c9e654930d30826cd34c1fce4a1bae8d46817c948c8ea164080fd0cadff7"
+    },
+    "hajimu_linalg": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_linalg.git",
+      "commit": "9011fbfbae5c677225ff95e9285a317fdcc799a1",
+      "distribution": "source",
+      "macos-arm64": "ad7d88bcfc2d9d45b0bb21fce12a3ef01d189e2179cf8c6cf62051abd66f000c",
+      "linux-x64": "b9f8d6f682140e2cabdd72c43d62194c9e2215b6a722caac15ecdfc3e991b4e2",
+      "windows-x64": "ed326194a9fff09c8d36abde33e12fa63488d7e59d16eb8b9accc52c8cb21249"
+    },
+    "hajimu_nn": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_nn.git",
+      "commit": "c0cdf0883ee7d1e49c1d6ee684eccbf88b6b12fa",
+      "distribution": "source",
+      "macos-arm64": "7d1b838b840e3f9d3d92bcf894e5f1542c5416d9385ca387e88623e3f09dfd40",
+      "linux-x64": "0ac55b6b3f60ea571594e9b8685b021ea06afef492df67de1c3603ced00e323c",
+      "windows-x64": "7e86141be93aab136b53ea8776204a425dba8fd13bb3058aaa0578d2bdb55a68"
+    },
+    "hajimu_chemistry": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_chemistry.git",
+      "commit": "07c8c13aa5497a3e915ca79225d2df455105abd4",
+      "distribution": "source",
+      "macos-arm64": "7097cd24cfea82f7dd0f9428c9246db16f049dd6207f4b4502c98240b5077c86",
+      "linux-x64": "39b578200916ab002636fe2a36be33a1da2debed27b52ba33e33797534ad197d",
+      "windows-x64": "03e6d6f52d81879e30882faf937251a999e5ac4261537c49be406def7ca3fc2f"
+    },
+    "hajimu_features": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_features.git",
+      "commit": "93c36fe0367535ddd7997f2eee78d15c579f04c8",
+      "distribution": "source",
+      "macos-arm64": "088a60303cd73731ed00e5e0084c5b0765df202c81d6c6703888a1a0cc707e63",
+      "linux-x64": "706a23ee92db7f178ac80353661da6e96df42c7b7d289b560d5883e53f2d6ebe",
+      "windows-x64": "35dfdec7adf6655c5d5f8f4d7312add3c565cf4a3be85efebce27fff7d8ffdbf"
+    },
+    "hajimu_signal": {
+      "version": "0.2.0",
+      "source": "https://github.com/ReoShiozawa/hajimu_signal.git",
+      "commit": "74689e18c51c065ce754a9c0f20e14cbfcaf7fa2",
+      "distribution": "source",
+      "macos-arm64": "0c6dd3bf5b33b6951f378bec6a72f51b89fd17d00928951923f1b43a04b27d7f",
+      "linux-x64": "9ad8c63524df0eb71896ea495d0b7e025c0147bdcdd3ce5264349a72392bfd58",
+      "windows-x64": "8de6176cfd014a516a5034a28943858e2aa782f3746d0c753602ed3666e2cab3"
+    }
+  }
+}
