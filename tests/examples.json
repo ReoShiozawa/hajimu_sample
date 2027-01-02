@@ -94,5 +94,7 @@
   {"file": "16_実用パッケージ/16_signal.jp", "mode": "package", "reason": "v1.6.0と固定パッケージで第16章のverify.pyが検証する。"},
   {"file": "16_実用パッケージ/search.jp", "mode": "package", "reason": "v1.6.0と固定パッケージで第16章のverify.pyが検証する。"},
   {"file": "16_実用パッケージ/demand.jp", "mode": "package", "reason": "v1.6.0と固定パッケージで第16章のverify.pyが検証する。"},
-  {"file": "16_実用パッケージ/mass.jp", "mode": "package", "reason": "v1.6.0と固定パッケージで第16章のverify.pyが検証する。"}
+  {"file": "16_実用パッケージ/mass.jp", "mode": "package", "reason": "v1.6.0と固定パッケージで第16章のverify.pyが検証する。"},
+  {"file": "17_検証と計測/01_typed_vector.jp", "mode": "cli", "lines": ["f64", "32", "i32", "16", "52", "13"]},
+  {"file": "17_検証と計測/02_measurement_report.jp", "mode": "package", "reason": "未配布候補4パッケージをソースから明示ビルドして別途実行する。通常CIでは構文だけを検査する。"}
 ]
